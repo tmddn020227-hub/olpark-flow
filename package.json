@@ -1,0 +1,14 @@
+{
+  "name": "olpark-flow",
+  "version": "2.0.0",
+  "description": "OlPark Flow - 올림픽공원 실시간 주차·혼잡 예측 및 자가학습(Online Calibration) 서비스",
+  "main": "scripts/serve.js",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "build": "node scripts/generate_webapp.js",
+    "calibrate": "node scripts/self_calibrator.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+.env*
+data/raw/.seoul_key
+scripts/_tmp*
+scripts/diag_*
+node_modules/
+.DS_Store
+*.log

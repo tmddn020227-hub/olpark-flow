@@ -1,0 +1,241 @@
+{
+  "lastCalibratedAt": "2026-11-27T16:24:17",
+  "shrinkK": 6,
+  "overnightBaseline": 1084,
+  "nightSampleCount": 286,
+  "total24hPoints": 560,
+  "activeDaySlotCells": 36,
+  "distinctDates": 3,
+  "dateList": [
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+  ],
+  "firstKst": "2026-11-25T22:51:23",
+  "lastKst": "2026-11-27T16:23:17",
+  "learnedBucketCount": 36,
+  "inSampleRawUnalignedMae": 1192.9,
+  "inSampleBaseMae": 138.9,
+  "inSampleCalibratedMae": 119.4,
+  "walkForwardCells": 0,
+  "walkForwardBaseMae": null,
+  "walkForwardCalibratedMae": null,
+  "slotOffsets": {
+    "none_0_510": {
+      "offset": 11,
+      "nDays": 1,
+      "baseAvg": 566,
+      "obsAvg": 646
+    },
+    "none_0_570": {
+      "offset": 21,
+      "nDays": 1,
+      "baseAvg": 947,
+      "obsAvg": 1093
+    },
+    "none_0_645": {
+      "offset": 29,
+      "nDays": 1,
+      "baseAvg": 1094,
+      "obsAvg": 1297
+    },
+    "none_0_705": {
+      "offset": 32,
+      "nDays": 1,
+      "baseAvg": 859,
+      "obsAvg": 1081
+    },
+    "none_0_765": {
+      "offset": 41,
+      "nDays": 1,
+      "baseAvg": 658,
+      "obsAvg": 943
+    },
+    "none_0_825": {
+      "offset": 36,
+      "nDays": 1,
+      "baseAvg": 757,
+      "obsAvg": 1006
+    },
+    "none_0_885": {
+      "offset": 32,
+      "nDays": 1,
+      "baseAvg": 806,
+      "obsAvg": 1033
+    },
+    "none_0_945": {
+      "offset": 36,
+      "nDays": 1,
+      "baseAvg": 765,
+      "obsAvg": 1018
+    },
+    "none_0_1035": {
+      "offset": 39,
+      "nDays": 1,
+      "baseAvg": 570,
+      "obsAvg": 845
+    },
+    "none_0_1050": {
+      "offset": 38,
+      "nDays": 1,
+      "baseAvg": 569,
+      "obsAvg": 835
+    },
+    "none_0_1065": {
+      "offset": 37,
+      "nDays": 1,
+      "baseAvg": 595,
+      "obsAvg": 850
+    },
+    "none_0_1110": {
+      "offset": 16,
+      "nDays": 1,
+      "baseAvg": 581,
+      "obsAvg": 708
+    },
+    "none_0_1125": {
+      "offset": 13,
+      "nDays": 1,
+      "baseAvg": 622,
+      "obsAvg": 705
+    },
+    "none_0_1140": {
+      "offset": 12,
+      "nDays": 1,
+      "baseAvg": 626,
+      "obsAvg": 706
+    },
+    "none_0_1170": {
+      "offset": 5,
+      "nDays": 1,
+      "baseAvg": 648,
+      "obsAvg": 691
+    },
+    "none_0_1185": {
+      "offset": 4,
+      "nDays": 1,
+      "baseAvg": 698,
+      "obsAvg": 709
+    },
+    "none_0_1200": {
+      "offset": 4,
+      "nDays": 1,
+      "baseAvg": 679,
+      "obsAvg": 714
+    },
+    "none_0_1215": {
+      "offset": 3,
+      "nDays": 1,
+      "baseAvg": 633,
+      "obsAvg": 665
+    },
+    "none_0_1230": {
+      "offset": -3,
+      "nDays": 1,
+      "baseAvg": 653,
+      "obsAvg": 624
+    },
+    "none_0_1245": {
+      "offset": -7,
+      "nDays": 1,
+      "baseAvg": 687,
+      "obsAvg": 621
+    },
+    "none_0_1260": {
+      "offset": -3,
+      "nDays": 1,
+      "baseAvg": 620,
+      "obsAvg": 591
+    },
+    "none_0_1275": {
+      "offset": 3,
+      "nDays": 1,
+      "baseAvg": 477,
+      "obsAvg": 511
+    },
+    "none_0_1290": {
+      "offset": 6,
+      "nDays": 1,
+      "baseAvg": 401,
+      "obsAvg": 439
+    },
+    "none_0_1305": {
+      "offset": 6,
+      "nDays": 1,
+      "baseAvg": 340,
+      "obsAvg": 396
+    },
+    "none_0_1320": {
+      "offset": 1,
+      "nDays": 1,
+      "baseAvg": 239,
+      "obsAvg": 248
+    },
+    "none_0_1335": {
+      "offset": -5,
+      "nDays": 1,
+      "baseAvg": 107,
+      "obsAvg": 59
+    },
+    "none_0_1350": {
+      "offset": -6,
+      "nDays": 1,
+      "baseAvg": 62,
+      "obsAvg": 20
+    },
+    "broadMega_0_510": {
+      "offset": 26,
+      "nDays": 1,
+      "baseAvg": 565,
+      "obsAvg": 745
+    },
+    "broadMega_0_570": {
+      "offset": 39,
+      "nDays": 1,
+      "baseAvg": 932,
+      "obsAvg": 1205
+    },
+    "broadMega_0_660": {
+      "offset": 44,
+      "nDays": 1,
+      "baseAvg": 1042,
+      "obsAvg": 1352
+    },
+    "broadMega_0_720": {
+      "offset": 21,
+      "nDays": 1,
+      "baseAvg": 987,
+      "obsAvg": 1135
+    },
+    "broadMega_0_780": {
+      "offset": 12,
+      "nDays": 1,
+      "baseAvg": 968,
+      "obsAvg": 1053
+    },
+    "broadMega_0_840": {
+      "offset": 37,
+      "nDays": 1,
+      "baseAvg": 909,
+      "obsAvg": 1167
+    },
+    "broadMega_0_900": {
+      "offset": 28,
+      "nDays": 1,
+      "baseAvg": 989,
+      "obsAvg": 1184
+    },
+    "broadMega_0_975": {
+      "offset": -21,
+      "nDays": 1,
+      "baseAvg": 1294,
+      "obsAvg": 1174
+    },
+    "broadMega_0_990": {
+      "offset": -25,
+      "nDays": 1,
+      "baseAvg": 1368,
+      "obsAvg": 1162
+    }
+  }
+}
