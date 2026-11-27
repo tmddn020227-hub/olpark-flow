@@ -59,19 +59,19 @@ function fetchJson(url) {
   });
 }
 
-async function pollParking() {
+async function pollParking(attempt = 0) {
   if (process.env.OLPARK_OFFLINE === '1') return;
   const data = await fetchJson('https://www.ksponco.or.kr/online/main/parkingorsApi.do?apiKey=PARKING21803504&_=' + Date.now());
   if (Array.isArray(data) && data[0] && typeof data[0].parking_sum !== 'undefined') {
     const sum = Number(data[0].parking_sum);
     const ts = Date.now();
-    // Noise & Spike Preprocessing: reject <0, >2500, or >180-car jump inside <=3 min
-    if (!Number.isFinite(sum) || sum < 0 || sum > 2500) {
+    // Noise & Spike Preprocessing: reject <0, >4000 (overnight ~1.1k + cap ~2.2k), or >200-car jump inside <=3 min
+    if (!Number.isFinite(sum) || sum < 0 || sum > 4000) {
       state.outliersFiltered++;
       return;
     }
     const prev = state.history[state.history.length - 1];
-    if (prev && (ts - prev.ts) <= 180000 && Math.abs(sum - prev.sum) > 180) {
+    if (prev && (ts - prev.ts) <= 180000 && Math.abs(sum - prev.sum) > 200) {
       state.outliersFiltered++;
       return;
     }
@@ -85,6 +85,8 @@ async function pollParking() {
       fs.mkdirSync(path.dirname(logPath), { recursive: true });
       fs.appendFileSync(logPath, JSON.stringify({ ts, kst: new Date(ts + 9 * 3600 * 1000).toISOString().slice(0, 19), sum }) + '\n', 'utf8');
     } catch {}
+  } else if (attempt === 0) {
+    setTimeout(() => pollParking(1), 8000);
   }
 }
 
@@ -247,12 +249,22 @@ function hydrateCityFromCloudSnapshot() {
   try {
     if (!fs.existsSync(cloudLogPath)) return;
     const lines = fs.readFileSync(cloudLogPath, 'utf8').trim().split(/\r?\n/).filter(Boolean);
+    let needPark = true;
     let needCity = true;
     let needWeather = true;
     const kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    for (let i = lines.length - 1; i >= 0 && (needCity || needWeather); i--) {
+    for (let i = lines.length - 1; i >= 0 && (needPark || needCity || needWeather); i--) {
       const c = JSON.parse(lines[i]);
       if (!c) continue;
+      if (needPark && c.parkingSum != null && Number.isFinite(Number(c.parkingSum)) && Number(c.parkingSum) >= 0 && Number(c.parkingSum) <= 4000) {
+        const lastHistTs = state.history.length ? state.history[state.history.length - 1].ts : 0;
+        if (Number(c.ts || 0) > lastHistTs) {
+          state.parkingSum = Number(c.parkingSum);
+          state.parkingUpdatedAt = (c.kst || '').slice(11, 16) || state.parkingUpdatedAt;
+          state.lastChangedTs = Number(c.ts || 0) || state.lastChangedTs;
+        }
+        needPark = false;
+      }
       if (needCity && (c.roadAvg || c.jamsilAvail != null || c.crowd)) {
         if (!state.lastCityTs || Number(c.ts || 0) > state.lastCityTs) {
           if (c.roadAvg) state.roadOverall = c.roadAvg;

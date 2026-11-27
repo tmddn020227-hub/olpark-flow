@@ -1231,7 +1231,34 @@ const SPILL_TARGETS = {
   midsmall:  { core: 'P6', overflow: ['P7', 'P4', 'P1A'] }
 };
 
-function recommendBestZone(venue, totalOccupied, isWeekend, isRain, showHour, arrMin, targetDateStr) {
+/**
+ * Evaluates entry-gate queue risk from live trunk road speed/index, parking occupancy, and 15-min pickup turnover.
+ */
+function assessGateQueue(roadInfo, altRoadInfo, occPct, shortRate) {
+  const candidates = [roadInfo, altRoadInfo].filter(Boolean);
+  if (!candidates.length) {
+    return { level: 'unknown', penalty: 0, roadCircuit: false, bestSpd: null, label: '' };
+  }
+  const best = candidates.reduce((a, b) => ((b.spd ?? -1) > (a.spd ?? -1) ? b : a));
+  const bestSpd = best.spd != null ? Number(best.spd) : null;
+  const roadCircuit = !!(bestSpd !== null && bestSpd <= 13);
+  if (roadCircuit || best.idx === '정체') {
+    return { level: 'blocked', penalty: 6.5, roadCircuit, bestSpd, label: '정체·대기열 경고' };
+  }
+  if (best.idx === '서행') {
+    const queueRisk = (bestSpd !== null && bestSpd <= 20) || occPct >= 72 || shortRate >= 45;
+    return {
+      level: queueRisk ? 'queue_warn' : 'slow',
+      penalty: queueRisk ? 3.5 : 1.5,
+      roadCircuit: false,
+      bestSpd,
+      label: queueRisk ? '진입대기 주의' : '서행'
+    };
+  }
+  return { level: 'smooth', penalty: 0, roadCircuit: false, bestSpd, label: '원활' };
+}
+
+function recommendBestZone(venue, totalOccupied, isWeekend, isRain, showHour, arrMin, targetDateStr, shortRate = 30) {
   const walkTbl = ZONE_WALK_MAP[venue] || ZONE_WALK_MAP.none;
   const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
   const nowMin = kstNow.getUTCHours() * 60 + kstNow.getUTCMinutes();
@@ -1241,19 +1268,18 @@ function recommendBestZone(venue, totalOccupied, isWeekend, isRain, showHour, ar
     const av = estimateZoneAvailability(zk, totalOccupied, venue, isWeekend, isRain, showHour, arrMin);
     const roadInfo = LIVE_BUNDLE?.gateRoads?.[zm.gateKey] || null;
     const altRoadInfo = zm.altGateKey ? (LIVE_BUNDLE?.gateRoads?.[zm.altGateKey] || null) : null;
-    const pen = r => !r ? 0 : (r.idx === '정체' ? 6 : r.idx === '서행' ? 2 : 0);
-    const roadPenalty = useLiveRoad
-      ? (altRoadInfo && roadInfo ? Math.min(pen(roadInfo), pen(altRoadInfo)) : pen(roadInfo))
-      : 0;
+    const qInfo = useLiveRoad
+      ? assessGateQueue(roadInfo, altRoadInfo, av.occPct, shortRate)
+      : { level: 'unknown', penalty: 0, roadCircuit: false, bestSpd: null, label: '' };
     const latestRep = (LIVE_BUNDLE?.reports || []).filter(rp => rp.zone === zk).slice(-1)[0];
     const blockedByReport = !!(latestRep && latestRep.status === 'full');
-    const speeds = [roadInfo?.spd, altRoadInfo?.spd].filter(v => v != null);
-    const bestRoadSpd = speeds.length ? Math.max(...speeds) : null;
-    const roadCircuit = !!(useLiveRoad && bestRoadSpd !== null && bestRoadSpd <= 13);
+    const gateSpeedTxt = qInfo.bestSpd != null ? \`\${qInfo.bestSpd}km/h \${qInfo.label}\` : '';
     return {
-      zone: zk, walkMin: walkTbl[zk] || 6, score: (walkTbl[zk] || 6) + roadPenalty,
+      zone: zk, walkMin: walkTbl[zk] || 6, score: (walkTbl[zk] || 6) + qInfo.penalty,
       roadInfo, altRoadInfo, altGateName: zm.altGateName || null,
-      spillAdded: 0, blockedByReport, roadCircuit, allocShare: 0, simAdded: 0, postSplitAvail: av.availCars, postSplitPct: av.availPct,
+      queueLevel: qInfo.level, queueLabel: qInfo.label, gateSpeedTxt, bestRoadSpd: qInfo.bestSpd,
+      spillAdded: 0, blockedByReport, roadCircuit: qInfo.roadCircuit, allocShare: 0, simAdded: 0,
+      postSplitAvail: av.availCars, postSplitPct: av.availPct,
       ...av
     };
   });
@@ -1843,7 +1869,7 @@ function renderVisitor() {
   else advEl.textContent = '👍 야외 이동 쾌적한 날씨';
 
   const est = estimateOccAndTurn(activeVenue, isRain, sc.showHour, arriveMin, monthNum, sc.isWeekend, sc.date, true, sc.secondaryEvents || sc.secondaryCount || 0);
-  const recInfo = recommendBestZone(activeVenue, est.occ, sc.isWeekend, isRain, sc.showHour, arriveMin, sc.date);
+  const recInfo = recommendBestZone(activeVenue, est.occ, sc.isWeekend, isRain, sc.showHour, arriveMin, sc.date, est.shortRate);
   const bestZone = recInfo.best;
   const bestMeta = ZONE_META[bestZone.zone];
   const selZoneInfo = recInfo.zones.find(z => z.zone === zone) || bestZone;
@@ -1901,6 +1927,13 @@ function renderVisitor() {
     : recInfo.herdingReversalAvoided
     ? \`⚖️ <strong>쏠림 역전 방지:</strong> 100% 단일 추천 시 \${recInfo.primaryZone.zone} 여유가 \${recInfo.naiveTopPct}%로 역전되나, 가중 분산(+\${recInfo.redirectPool}대 기준)으로 <strong>\${recInfo.primaryZone.postSplitPct}%</strong> 유지\`
     : \`⚖️ <strong>쏠림 방지 자동 분산:</strong> \${splitTxt} (서킷브레이커: \${recInfo.circuitBroken ? '⚠️ ' + recInfo.circuitReason : '정상'})\`;
+  const queueWarnZones = (recInfo.zones || []).filter(z => z.queueLevel === 'queue_warn' || z.queueLevel === 'blocked');
+  const avoidedGates = [...new Set(queueWarnZones.filter(z => z.zone !== bestZone.zone).map(z => ZONE_META[z.zone].gate))];
+  const queueAlertNote = (bestZone.queueLevel === 'queue_warn' || bestZone.queueLevel === 'blocked')
+    ? \`<div style="margin-top:5px; font-size:0.75rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:7px; padding:4px 8px;">⏳ <strong>진입 대기열 주의:</strong> 내부 빈자리(\${bestZone.postSplitAvail}대)와 별개로 \${bestMeta.gate} 진입로(\${bestZone.gateSpeedTxt})가 느려 차단기 앞 대기가 생길 수 있습니다. (간선도로 링크 기준 · 현장 체감은 아래 제보 버튼으로 보완)</div>\`
+    : avoidedGates.length
+    ? \`<div style="margin-top:5px; font-size:0.75rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px; padding:4px 8px;">🚦 <strong>진입 정체·대기열 회피:</strong> \${avoidedGates.slice(0, 2).join('·')} 방면 도로 서행/정체 반영 → 상대적으로 원활한 <strong>\${bestMeta.gate}</strong> 측 우선 배정</div>\`
+    : '';
   const bannerHead = (transitRec || recInfo.divertToExternal)
     ? \`<strong>🚇 지하철 · 외부 \${extMsg} 최우선</strong> · 잔여 시 내부 대안: <strong style="color:#047857;">\${bestZone.zone} (\${bestMeta.gate})</strong>\`
     : \`<strong>⭐ 세션 분산 배정: <span style="color:#047857;">\${bestZone.zone} (\${bestMeta.label.replace(/^[^ ]+ /, '')})</span></strong>\`;
@@ -1912,6 +1945,7 @@ function renderVisitor() {
       \${bannerHead}<br/>
       <span style="color:#334155; font-size:0.82rem;">\${subAvailMsg}</span>
       <div style="margin-top:6px; font-size:0.76rem; color:#1e293b;">\${herdGuardMsg}\${recInfo.divertToExternal ? '' : ' · 배분비율: <strong>' + splitTxt + '</strong>'}</div>
+      \${queueAlertNote}
       <div class="split-bar">\${splitBarHtml}</div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -1969,6 +2003,16 @@ function renderVisitor() {
     const staleBadge = (LIVE_BUNDLE?.staleMin > 15)
       ? \`<span class="badge b-warn">⏱ 센서 갱신 지연 \${LIVE_BUNDLE.staleMin}분</span>\`
       : '';
+    const curOccPctNow = Math.round(((LIVE_PARKING_SUM != null ? computeNowParkState(LIVE_PARKING_SUM, LIVE_BUNDLE?.selfLearning?.overnightBaseline || 0).netUsed : est.occ) / TOTAL_PARK_CAP) * 100);
+    const slowGates = [
+      ['북2', gr?.north2], ['동2', gr?.east2], ['남2', gr?.south2], ['서·남4', gr?.west]
+    ].filter(([, inf]) => {
+      const q = assessGateQueue(inf, null, curOccPctNow, est.shortRate);
+      return q.level === 'blocked' || q.level === 'queue_warn';
+    }).map(([n]) => n);
+    const queueChip = slowGates.length
+      ? \`<span class="badge b-warn" title="빈자리가 있어도 간선도로 서행·정체 시 게이트 앞 진입 대기열이 발생할 수 있습니다 (짧은 차단기 대기열은 현장제보로 보완)">⏳ \${slowGates.join('·')} 진입대기줄 주의</span>\`
+      : '';
     const outBadge = (LIVE_BUNDLE?.outliersFiltered > 0)
       ? \`<span class="badge b-good">🛡 이상치 \${LIVE_BUNDLE.outliersFiltered}건 보정</span>\`
       : '';
@@ -1978,6 +2022,7 @@ function renderVisitor() {
       \${roadChip('동2문(양재대로)', gr?.east2)}
       \${roadChip('남2문(위례성대로)', gr?.south2)}
       \${roadChip('평화의문·남4', gr?.west)}
+      \${queueChip}
       \${trendChip}
       \${staleBadge}
       \${outBadge}
@@ -2046,8 +2091,13 @@ function renderVisitor() {
     const altNote = arrZ.altRoadInfo
       ? \`<div style="font-size:0.69rem; color:var(--muted); margin-top:2px;">우회 \${arrZ.altGateName} \${arrZ.altRoadInfo.spd}k (\${arrZ.altRoadInfo.idx})</div>\`
       : '';
+    const qNote = arrZ.queueLevel === 'queue_warn'
+      ? \`<div style="font-size:0.68rem; color:#b45309; font-weight:700; margin-top:2px;">⏳ 진입대기 주의</div>\`
+      : arrZ.queueLevel === 'blocked'
+      ? \`<div style="font-size:0.68rem; color:#dc2626; font-weight:700; margin-top:2px;">🚨 정체·대기 경고</div>\`
+      : '';
     const rBadge = rInfo
-      ? \`<span class="badge \${rInfo.idx === '정체' ? 'b-danger' : rInfo.idx === '서행' ? 'b-warn' : 'b-good'}">\${rInfo.spd}km/h \${rInfo.idx}</span>\${altNote}\`
+      ? \`<span class="badge \${rInfo.idx === '정체' ? 'b-danger' : rInfo.idx === '서행' ? 'b-warn' : 'b-good'}">\${rInfo.spd}km/h \${rInfo.idx}</span>\${altNote}\${qNote}\`
       : \`<span style="color:var(--muted); font-size:0.75rem;">대기</span>\`;
     const latestRep = (LIVE_BUNDLE?.reports || []).filter(rp => rp.zone === zk).slice(-1)[0];
     const repTag = latestRep

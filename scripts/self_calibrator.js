@@ -198,7 +198,7 @@ function readMergedLogs() {
         const sum = j.sum ?? j.parkingSum;
         if (sum == null || !Number.isFinite(Number(sum))) continue;
         const val = Number(sum);
-        if (val < 0 || val > 3000) continue;
+        if (val < 0 || val > 4000) continue;
         const kst = j.kst || new Date(Number(j.ts) + 9 * 3600 * 1000).toISOString().slice(0, 19);
         const minKey = kst.slice(0, 16); // YYYY-MM-DDTHH:MM
         byMin.set(minKey, { ts: Number(j.ts), kst, rawSum: val });
