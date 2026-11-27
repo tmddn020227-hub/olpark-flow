@@ -1,10 +1,10 @@
 {
-  "lastCalibratedAt": "2026-11-27T16:24:17",
+  "lastCalibratedAt": "2026-11-27T16:47:58",
   "shrinkK": 6,
   "overnightBaseline": 1084,
   "nightSampleCount": 286,
-  "total24hPoints": 560,
-  "activeDaySlotCells": 36,
+  "total24hPoints": 584,
+  "activeDaySlotCells": 37,
   "distinctDates": 3,
   "dateList": [
     "2026-11-25",
@@ -12,11 +12,11 @@
     "2026-11-27"
   ],
   "firstKst": "2026-11-25T22:51:23",
-  "lastKst": "2026-11-27T16:23:17",
-  "learnedBucketCount": 36,
-  "inSampleRawUnalignedMae": 1192.9,
-  "inSampleBaseMae": 138.9,
-  "inSampleCalibratedMae": 119.4,
+  "lastKst": "2026-11-27T16:47:17",
+  "learnedBucketCount": 37,
+  "inSampleRawUnalignedMae": 1184.6,
+  "inSampleBaseMae": 140.4,
+  "inSampleCalibratedMae": 120.7,
   "walkForwardCells": 0,
   "walkForwardBaseMae": null,
   "walkForwardCalibratedMae": null,
@@ -232,10 +232,16 @@
       "obsAvg": 1174
     },
     "broadMega_0_990": {
-      "offset": -25,
+      "offset": -26,
       "nDays": 1,
       "baseAvg": 1368,
-      "obsAvg": 1162
+      "obsAvg": 1174
+    },
+    "broadMega_0_1005": {
+      "offset": -29,
+      "nDays": 1,
+      "baseAvg": 1433,
+      "obsAvg": 1224
     }
   }
 }

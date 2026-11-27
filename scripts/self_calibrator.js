@@ -11,8 +11,12 @@ const refinedPath = path.join(root, 'data', 'processed', 'refined_params.json');
 const liveEventsPath = path.join(root, 'data', 'processed', 'live_events.json');
 const adaptiveOutPath = path.join(root, 'data', 'processed', 'adaptive_model.json');
 
-const CLOUD_MIRROR_URL = process.env.OLPARK_CLOUD_MIRROR ||
-  'https://raw.githubusercontent.com/tmddn020227-hub/olpark-flow-collector/main/data/raw/cloud_live_log.jsonl';
+const CLOUD_MIRROR_URLS = process.env.OLPARK_CLOUD_MIRROR
+  ? [process.env.OLPARK_CLOUD_MIRROR]
+  : [
+      'https://raw.githubusercontent.com/tmddn020227-hub/olpark-flow/main/data/raw/cloud_live_log.jsonl',
+      'https://raw.githubusercontent.com/tmddn020227-hub/olpark-flow-collector/main/data/raw/cloud_live_log.jsonl'
+    ];
 
 function loadJsonSafe(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); }
@@ -38,16 +42,40 @@ function fetchRaw(url, options = {}, body = null) {
   });
 }
 
-// Optional non-blocking sync of cloud backup logs so overnight periods merge cleanly into local raw dataset
+// Optional non-blocking sync of cloud backup logs so overnight/cloud periods merge cleanly into local raw dataset
 async function syncCloudBackup() {
   if (process.env.OLPARK_OFFLINE === '1') return { synced: false, reason: 'offline_mode' };
-  const res = await fetchRaw(CLOUD_MIRROR_URL + '?_=' + Date.now());
-  if (res.status !== 200 || !res.data.trim()) return { synced: false, status: res.status };
+  const merged = new Map();
+  if (fs.existsSync(cloudParkingPath)) {
+    fs.readFileSync(cloudParkingPath, 'utf8').trim().split(/\r?\n/).forEach(l => {
+      if (!l) return;
+      try { const j = JSON.parse(l); if (j.kst) merged.set(j.kst.slice(0, 16), j); } catch {}
+    });
+  }
+  let okCount = 0;
+  for (const url of CLOUD_MIRROR_URLS) {
+    const res = await fetchRaw(url + '?_=' + Date.now());
+    if (res.status !== 200 || !res.data.trim()) continue;
+    okCount++;
+    res.data.trim().split(/\r?\n/).forEach(l => {
+      if (!l) return;
+      try {
+        const j = JSON.parse(l);
+        if (!j.kst) return;
+        const k = j.kst.slice(0, 16);
+        const prev = merged.get(k);
+        if (!prev || (!prev.gateRoads && j.gateRoads) || Number(j.ts || 0) >= Number(prev.ts || 0)) {
+          merged.set(k, j);
+        }
+      } catch {}
+    });
+  }
+  if (okCount === 0) return { synced: false, status: 0 };
   try {
+    const sorted = [...merged.values()].sort((a, b) => (a.kst || '').localeCompare(b.kst || ''));
     fs.mkdirSync(path.dirname(cloudParkingPath), { recursive: true });
-    fs.writeFileSync(cloudParkingPath, res.data, 'utf8');
-    const count = res.data.trim().split(/\r?\n/).filter(Boolean).length;
-    return { synced: true, count };
+    fs.writeFileSync(cloudParkingPath, sorted.map(x => JSON.stringify(x)).join('\n') + '\n', 'utf8');
+    return { synced: true, count: sorted.length };
   } catch (e) {
     return { synced: false, reason: e.message };
   }

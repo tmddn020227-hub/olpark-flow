@@ -8,9 +8,10 @@ const { syncCloudBackup, fetchLiveEvents, runSelfCalibration } = require('./self
 const root = path.join(__dirname, '..');
 const logPath = path.join(root, 'data', 'raw', 'live_parking_log.jsonl');
 const cityLogPath = path.join(root, 'data', 'raw', 'live_citydata_log.jsonl');
+const cloudLogPath = path.join(root, 'data', 'raw', 'cloud_live_log.jsonl');
 const weatherCachePath = path.join(root, 'data', 'processed', 'weather_cache.json');
 const keyFile = path.join(root, 'data', 'raw', '.seoul_key');
-const SEOUL_KEY = process.env.SEOUL_API_KEY || (fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '');
+const SEOUL_KEY = (process.env.SEOUL_API_KEY || (fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8') : '')).trim();
 const PORT = Number(process.env.PORT) || 4173;
 const HOST = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 
@@ -33,17 +34,19 @@ const state = {
   crowd: null,
   jamsilLot: null,
   cityUpdatedAt: null,
+  lastCityTs: null,
   reports: [],
   selfLearning: null,
   liveEvents: null,
   weather: null,
-  weatherUpdatedAt: null
+  weatherUpdatedAt: null,
+  lastWeatherTs: null
 };
 
 function fetchJson(url) {
   return new Promise(resolve => {
     const lib = url.startsWith('https') ? https : http;
-    const req = lib.get(url, { headers: { 'User-Agent': 'OlParkFlow/1.0' }, timeout: 9000 }, res => {
+    const req = lib.get(url, { headers: { 'User-Agent': 'OlParkFlow/1.0' }, timeout: 15000 }, res => {
       const c = [];
       res.on('data', d => c.push(d));
       res.on('end', () => {
@@ -57,6 +60,7 @@ function fetchJson(url) {
 }
 
 async function pollParking() {
+  if (process.env.OLPARK_OFFLINE === '1') return;
   const data = await fetchJson('https://www.ksponco.or.kr/online/main/parkingorsApi.do?apiKey=PARKING21803504&_=' + Date.now());
   if (Array.isArray(data) && data[0] && typeof data[0].parking_sum !== 'undefined') {
     const sum = Number(data[0].parking_sum);
@@ -91,8 +95,8 @@ function avgSpd(list) {
   return { spd, idx, n: list.length };
 }
 
-async function pollCitydata() {
-  if (!SEOUL_KEY) return;
+async function pollCitydata(attempt = 0) {
+  if (!SEOUL_KEY || process.env.OLPARK_OFFLINE === '1') return;
   const [ol, js] = await Promise.all([
     fetchJson(`http://openapi.seoul.go.kr:8088/${SEOUL_KEY}/json/citydata/1/5/${encodeURIComponent('올림픽공원')}`),
     fetchJson(`http://openapi.seoul.go.kr:8088/${SEOUL_KEY}/json/citydata/1/5/${encodeURIComponent('잠실 관광특구')}`)
@@ -136,6 +140,7 @@ async function pollCitydata() {
       west: avgSpd(rLinks.filter(r => (r.END_ND_NM || '').includes('남4문') || (r.ROAD_NM === '올림픽로' && (r.END_ND_NM || '').includes('올림픽공원앞교차로'))))
     };
     state.cityUpdatedAt = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(11, 16);
+    state.lastCityTs = Date.now();
   }
   const cJs = js?.CITYDATA;
   if (cJs && Array.isArray(cJs.PRK_STTS)) {
@@ -153,6 +158,8 @@ async function pollCitydata() {
   if (cOl || cJs) {
     try {
       const ts = Date.now();
+      state.lastCityTs = ts;
+      if (!state.cityUpdatedAt) state.cityUpdatedAt = new Date(ts + 9 * 3600 * 1000).toISOString().slice(11, 16);
       fs.mkdirSync(path.dirname(cityLogPath), { recursive: true });
       fs.appendFileSync(cityLogPath, JSON.stringify({
         ts,
@@ -164,19 +171,26 @@ async function pollCitydata() {
         jamsilAvail: state.jamsilLot ? state.jamsilLot.avail : null
       }) + '\n', 'utf8');
     } catch {}
+  } else if (attempt === 0) {
+    setTimeout(() => pollCitydata(1), 8000);
   }
 }
 
-async function pollWeather() {
+async function pollWeather(attempt = 0) {
+  if (process.env.OLPARK_OFFLINE === '1') return;
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.5207&longitude=127.1227&current=temperature_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&timezone=Asia%2FSeoul&forecast_days=14';
   const data = await fetchJson(url);
   if (data && data.current && data.hourly) {
+    const ts = Date.now();
     state.weather = { current: data.current, hourly: data.hourly };
-    state.weatherUpdatedAt = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(11, 16);
+    state.weatherUpdatedAt = new Date(ts + 9 * 3600 * 1000).toISOString().slice(11, 16);
+    state.lastWeatherTs = ts;
     try {
       fs.mkdirSync(path.dirname(weatherCachePath), { recursive: true });
-      fs.writeFileSync(weatherCachePath, JSON.stringify({ updatedAt: state.weatherUpdatedAt, ...state.weather }), 'utf8');
+      fs.writeFileSync(weatherCachePath, JSON.stringify({ ts, updatedAt: state.weatherUpdatedAt, ...state.weather }), 'utf8');
     } catch {}
+  } else if (attempt === 0) {
+    setTimeout(() => pollWeather(1), 8000);
   }
 }
 
@@ -208,6 +222,7 @@ try {
         if (lastC.crowd) state.crowd = lastC.crowd;
         if (lastC.jamsilAvail != null) state.jamsilLot = { name: '잠실역 공영주차장(시)', addr: '송파구 올림픽로 300', cap: 357, cur: Math.max(0, 357 - Number(lastC.jamsilAvail)), avail: Number(lastC.jamsilAvail), time: lastC.kst || '' };
         state.cityUpdatedAt = (lastC.kst || '').slice(11, 16) || null;
+        state.lastCityTs = Number(lastC.ts || 0) || null;
       }
     }
   }
@@ -216,6 +231,7 @@ try {
     if (wc && wc.current && wc.hourly) {
       state.weather = { current: wc.current, hourly: wc.hourly };
       state.weatherUpdatedAt = wc.updatedAt || null;
+      state.lastWeatherTs = Number(wc.ts || 0) || null;
     }
   }
 } catch {}
@@ -227,9 +243,52 @@ setInterval(pollParking, 60 * 1000);
 setInterval(pollCitydata, 3 * 60 * 1000);
 setInterval(pollWeather, 15 * 60 * 1000);
 
+function hydrateCityFromCloudSnapshot() {
+  try {
+    if (!fs.existsSync(cloudLogPath)) return;
+    const lines = fs.readFileSync(cloudLogPath, 'utf8').trim().split(/\r?\n/).filter(Boolean);
+    let needCity = true;
+    let needWeather = true;
+    const kstToday = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    for (let i = lines.length - 1; i >= 0 && (needCity || needWeather); i--) {
+      const c = JSON.parse(lines[i]);
+      if (!c) continue;
+      if (needCity && (c.roadAvg || c.jamsilAvail != null || c.crowd)) {
+        if (!state.lastCityTs || Number(c.ts || 0) > state.lastCityTs) {
+          if (c.roadAvg) state.roadOverall = c.roadAvg;
+          if (c.gateRoads) state.gateRoads = c.gateRoads;
+          if (c.crowd) state.crowd = c.crowd;
+          if (c.jamsilAvail != null) state.jamsilLot = { name: '잠실역 공영주차장(시)', addr: '송파구 올림픽로 300', cap: 357, cur: Math.max(0, 357 - Number(c.jamsilAvail)), avail: Number(c.jamsilAvail), time: c.kst || '' };
+          state.cityUpdatedAt = (c.kst || '').slice(11, 16) || state.cityUpdatedAt;
+          state.lastCityTs = Number(c.ts || 0);
+        }
+        needCity = false;
+      }
+      if (needWeather && c.temp != null) {
+        const kstTime = (c.kst || '').slice(11, 16);
+        const isNewer = state.lastWeatherTs
+          ? Number(c.ts || 0) > state.lastWeatherTs
+          : (!state.weatherUpdatedAt || ((c.kst || '').slice(0, 10) === kstToday && kstTime > state.weatherUpdatedAt));
+        if (isNewer) {
+          if (!state.weather) state.weather = { current: {}, hourly: null };
+          if (!state.weather.current) state.weather.current = {};
+          state.weather.current.temperature_2m = c.temp;
+          if (c.precip != null) state.weather.current.precipitation = c.precip;
+          state.weatherUpdatedAt = kstTime || state.weatherUpdatedAt;
+          state.lastWeatherTs = Number(c.ts || 0);
+        }
+        needWeather = false;
+      }
+    }
+  } catch {}
+}
+
 async function refreshSelfLearningCycle(syncCloud = false, syncEvents = false) {
   try {
-    if (syncCloud) await syncCloudBackup();
+    if (syncCloud) {
+      await syncCloudBackup();
+      hydrateCityFromCloudSnapshot();
+    }
     if (syncEvents) {
       const ev = await fetchLiveEvents();
       if (ev && ev.length) state.liveEvents = ev;
@@ -238,7 +297,8 @@ async function refreshSelfLearningCycle(syncCloud = false, syncEvents = false) {
   } catch {}
 }
 
-// Initial self-calibration from local logs immediately, then async remote sync (30m cloud / 6h events / 10m recalibrate)
+// Initial hydration + self-calibration from local logs immediately, then async remote sync (30m cloud / 6h events / 10m recalibrate)
+hydrateCityFromCloudSnapshot();
 state.selfLearning = runSelfCalibration();
 refreshSelfLearningCycle(true, true);
 setInterval(() => refreshSelfLearningCycle(false, false), 10 * 60 * 1000);
@@ -297,6 +357,8 @@ const server = http.createServer((req, res) => {
       uptimeSec: Math.round(process.uptime()),
       parkingSum: state.parkingSum,
       parkingUpdatedAt: state.parkingUpdatedAt,
+      cityUpdatedAt: state.cityUpdatedAt,
+      weatherUpdatedAt: state.weatherUpdatedAt,
       totalPoints: state.selfLearning?.total24hPoints || 0,
       lastCalibratedAt: state.selfLearning?.lastCalibratedAt || null
     }));
