@@ -354,19 +354,19 @@
 <div class="container">
   <header>
     <div class="brand">
-      <h1><span>OlPark Flow</span> · 공연 전후 주차·회차·귀가 분산 AI</h1>
-      <p>입차·회차·귀가 전주기 분산 · 쏠림 방지 가중 라우팅 · API 1,087대 품질감사 · 24h 자가학습</p>
+      <h1><span>OlPark Flow</span> · 공연 전후 주차·귀가 3초 가이드</h1>
+      <p>실시간 주차 빈자리 · 진입도로 소통 · 공연 후 귀가 추천</p>
     </div>
     <div class="mode-switch">
-      <button class="mode-btn active" data-mode="visitor">🚗 3초 방문 가이드</button>
-      <button class="mode-btn" data-mode="analytics">📊 운영 분산 · 자가학습 리포트</button>
+      <button class="mode-btn active" data-mode="visitor">🚗 방문객 가이드</button>
+      <button class="mode-btn" data-mode="analytics">📊 운영자 · 분석 리포트</button>
     </div>
   </header>
 
   <div class="live-strip">
-    <div class="live-pill" id="livePill" style="cursor:pointer;" title="클릭하면 실시간 주차대수를 다시 불러옵니다"><span class="dot"></span><span id="liveText">실시간 주차 API 조회 중...</span></div>
-    <div class="live-pill weather"><span id="weatherLiveText">송파구 기상 예보 연동 중...</span></div>
-    <div class="live-pill" id="cityLivePill" style="border-color:#c7d2fe; color:#4338ca;"><span id="cityLiveText">📡 서울 실시간 도로·인구·인근주차 조회 중...</span></div>
+    <div class="live-pill" id="livePill" style="cursor:pointer;" title="클릭하면 실시간 주차대수를 다시 불러옵니다"><span class="dot"></span><span id="liveText">실시간 주차 확인 중...</span></div>
+    <div class="live-pill weather"><span id="weatherLiveText">송파구 날씨 불러오는 중...</span></div>
+    <div class="live-pill" id="cityLivePill" style="border-color:#c7d2fe; color:#4338ca;"><span id="cityLiveText">🚦 주변 도로·인근주차 확인 중...</span></div>
   </div>
 
   <!-- ================= MODE 1: VISITOR DAY-OF-SHOW MANAGER ================= -->
@@ -407,8 +407,8 @@
     </div>
 
     <div class="flow-phase-switch" id="flowPhaseSwitch">
-      <button type="button" class="phase-btn active" data-phase="arrival">🚗 입차 · 주차 분산 <span style="font-size:0.73rem; font-weight:600; opacity:0.85;">(추천 쏠림 차단)</span></button>
-      <button type="button" class="phase-btn" data-phase="return">🏃 공연 후 귀가 · 출차 대란 분산 <span id="returnPhaseHint" class="badge b-warn" style="margin-left:4px; display:none;">종료 피크</span></button>
+      <button type="button" class="phase-btn active" data-phase="arrival">🚗 입차 · 주차장 추천</button>
+      <button type="button" class="phase-btn" data-phase="return">🏃 공연 후 귀가 · 출차 팁 <span id="returnPhaseHint" class="badge b-warn" style="margin-left:4px; display:none;">종료 피크</span></button>
     </div>
 
     <div id="visitorReturnPane" style="display:none; margin-bottom:16px;"></div>
@@ -431,22 +431,22 @@
 
       <div class="feel-grid">
         <div class="feel-item is-live">
-          <div class="f-lbl">지금 공원 전체 가능 <span class="badge b-good" style="padding:1px 6px; font-size:0.65rem;">실측</span></div>
+          <div class="f-lbl">지금 공원 빈자리 <span class="badge b-good" style="padding:1px 6px; font-size:0.65rem;">실시간</span></div>
           <div class="f-val" id="feelNowAvail">-</div>
-          <div class="f-sub" id="feelNowSub">정원 2,200대 기준</div>
+          <div class="f-sub" id="feelNowSub">공원 전체 잔여</div>
         </div>
         <div class="feel-item">
-          <div class="f-lbl">도착시간 예상 가능 <span class="badge b-warn" style="padding:1px 6px; font-size:0.65rem;">예측</span></div>
+          <div class="f-lbl">도착시간 예상 여유</div>
           <div class="f-val" id="feelWait">-</div>
           <div class="f-sub" id="feelWaitSub">-</div>
         </div>
         <div class="feel-item">
-          <div class="f-lbl">혼잡 수준 &amp; 회차 위험</div>
+          <div class="f-lbl">혼잡도 · 회차 비율</div>
           <div class="f-val" id="feelTurn">-</div>
           <div class="f-sub" id="feelTurnSub">-</div>
         </div>
         <div class="feel-item">
-          <div class="f-lbl">최적 이동 &amp; 추천 구역</div>
+          <div class="f-lbl">추천 주차 · 이동</div>
           <div class="f-val" id="feelRoute">-</div>
           <div class="f-sub" id="feelRouteSub">-</div>
         </div>
@@ -454,15 +454,16 @@
       <div id="bestParkBanner" class="rec-banner" style="margin-top:12px;"></div>
       <div id="heroPlanBInline" style="display:none; margin-top:10px;"></div>
       <div id="gateTrafficBar" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:0.8rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:9px 12px; color:#334155;">
-        <span style="color:var(--muted);">🚦 진입도로 실시간 소통 조회 중...</span>
+        <span style="color:var(--muted);">🚦 진입도로 소통 확인 중...</span>
       </div>
-      <div style="margin-top:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.78rem; color:var(--muted); margin-bottom:4px; font-weight:600;">
-          <span>📈 15분 단위 예측 곡선 (음영: ±MAE 신뢰구간)</span>
-          <span><span style="color:#0284c7;">━ 예측 대수</span> &nbsp; <span style="color:#dc2626;">┈ 혼잡 경계 기준선(상위 5%, 951대)</span></span>
+      <details style="margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px;">
+        <summary style="cursor:pointer; font-size:0.81rem; font-weight:700; color:#475569; user-select:none;">📈 시간대별 혼잡 흐름 그래프 보기 (클릭)</summary>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.76rem; color:var(--muted); margin:8px 0 4px; font-weight:600;">
+          <span>15분 단위 예상 주차 대수</span>
+          <span><span style="color:#0284c7;">━ 예상 대수</span> &nbsp; <span style="color:#dc2626;">┈ 혼잡 주의선</span></span>
         </div>
         <div id="continuousCurveWrap"></div>
-      </div>
+      </details>
     </div>
 
     <div class="grid-2-eq">
@@ -497,23 +498,23 @@
       </div>
     </div>
 
-    <!-- Per-Zone Current vs Arrival Capacity Table -->
+    <!-- Per-Zone Availability Table -->
     <div class="card" style="margin-bottom:16px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0;">🅿️ 진입 게이트 도로 소통 &amp; 구역별 추정 여유 (최적 주차장 추천)</h2>
+        <h2 style="margin:0;">🅿️ 구역별 진입도로 · 도착 예상 여유</h2>
         <div id="zoneReportBox" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:0.78rem;">
-          <span style="color:var(--muted);">선택 구역 현장 제보:</span>
-          <button type="button" class="btn-mini" data-rep="ok">🟢 진입 원활</button>
-          <button type="button" class="btn-mini" data-rep="busy">🟡 혼잡함</button>
-          <button type="button" class="btn-mini" data-rep="full">🔴 만차 통제</button>
+          <span style="color:var(--muted);">현장 체감 제보:</span>
+          <button type="button" class="btn-mini" data-rep="ok">🟢 원활</button>
+          <button type="button" class="btn-mini" data-rep="busy">🟡 혼잡</button>
+          <button type="button" class="btn-mini" data-rep="full">🔴 만차</button>
           <span id="reportAck" style="color:var(--good);"></span>
         </div>
       </div>
       <div style="overflow-x:auto;">
         <table id="tblZoneAvailability"></table>
       </div>
-      <div class="note-box" style="margin-top:10px;">
-        ※ <strong>실측 vs 추정 구분:</strong> 공단 API(<code>parkingorsApi.do</code>)는 <strong>공원 전체 통합 대수(2,200대 기준)</strong>만 제공하며, 서울시 <code>CITYDATA(POI127)</code>는 <strong>게이트별 실시간 진입도로 시속·공원 체류인구</strong>를 실측 제공합니다. 구역별 대수는 센서 미개방으로 2025~2026년 혼잡 로그 비율 기반 <strong>참고 추정치(약 ~대)</strong>이므로, 진입 직전에는 <strong>진입도로 시속·공원 전체 잔여·현장 제보</strong>를 함께 참고하세요.
+      <div style="margin-top:8px; font-size:0.76rem; color:var(--muted);">
+        ※ 구역별 여유 대수는 공원 전체 잔여와 과거 이용 패턴을 바탕으로 계산한 참고치이며, 현장 상황에 따라 다를 수 있습니다.
       </div>
     </div>
 
@@ -659,6 +660,15 @@
         </div>
       </div>
 
+      <!-- Real-time Control Telemetry (Moved from Visitor View for Clean UX) -->
+      <div class="card" id="opTelemetryCard" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">📡 실시간 관제 · 쏠림 방지 배분 · API 품질 모니터</h2>
+          <span class="badge b-good">방문객 시나리오 실시간 연동</span>
+        </div>
+        <div id="opTelemetryBody" style="margin-top:10px;"></div>
+      </div>
+
       <!-- KSPO Field Operator One-Click Dispatch Kit -->
       <div class="card" id="dispatchKitCard" style="margin-top:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -789,6 +799,7 @@ let arriveMin = 1080; // continuous minutes since midnight (480..1350 = 08:00..2
 let ACTIVE_PHASE = 'arrival';
 let LAST_REC_CTX = null;
 let LAST_REC_ZONE = null;
+let LAST_VISITOR_CTX = null;
 const SESSION_SPLIT_SEED = Math.floor(Math.random() * 100);
 
 function setVisitorPhase(phase) {
@@ -867,9 +878,7 @@ function syncTopLiveParkingBadge(rawSum, overnightBase, timeStr) {
   if (!el || rawSum == null) return;
   const st = computeNowParkState(rawSum, overnightBase);
   const tStr = timeStr || '--:--';
-  el.textContent = st.ob > 0
-    ? `실유동 ${st.netUsed.toLocaleString()}/2,200대 · 잔여 ${st.availTotal.toLocaleString()}대(${st.availPct}%) · 원시 ${st.raw.toLocaleString()}대 (${tStr} 기준)`
-    : `실시간 공원 주차 ${st.raw.toLocaleString()}/2,200대 · 잔여 ${st.availTotal.toLocaleString()}대(${st.availPct}%) (${tStr} 기준)`;
+  el.textContent = `지금 주차 약 ${st.availTotal.toLocaleString()}대 여유 (${Math.round(Number(st.availPct))}% · ${tStr})`;
 }
 
 // Local server live bundle (/api/live-bundle: 1-min parking log + Seoul CITYDATA roads/crowd/Jamsil public lot + user reports)
@@ -884,13 +893,12 @@ async function loadLiveBundle() {
       const obLive = j.selfLearning?.overnightBaseline || 0;
       syncTopLiveParkingBadge(LIVE_PARKING_SUM, obLive, j.parkingUpdatedAt || '--:--');
     }
-    if (j.roadOverall || j.crowd || j.jamsilLot) {
+    if (j.roadOverall || j.jamsilLot) {
       const parts = [];
       if (j.roadOverall) parts.push(`진입도로 ${j.roadOverall.spd}km/h(${j.roadOverall.idx})`);
-      if (j.crowd) parts.push(`인구 ${j.crowd.min.toLocaleString()}~${j.crowd.max.toLocaleString()}명(${j.crowd.lvl})`);
-      if (j.jamsilLot) parts.push(`잠실공영 ${j.jamsilLot.avail}대 빈자리`);
-      const cTime = j.cityUpdatedAt ? ` (${j.cityUpdatedAt} 기준)` : '';
-      document.getElementById('cityLiveText').textContent = '📡 ' + parts.join(' · ') + cTime;
+      if (j.jamsilLot) parts.push(`잠실공영 ${j.jamsilLot.avail}대 여유`);
+      const cTime = j.cityUpdatedAt ? ` (${j.cityUpdatedAt})` : '';
+      document.getElementById('cityLiveText').textContent = '🚦 ' + parts.join(' · ') + cTime;
     }
     if (j.weather && j.weather.current) {
       applyWeatherData(j.weather, j.weatherUpdatedAt);
@@ -1761,12 +1769,12 @@ function getOccPercentileLabel(occ, monthNum = 7) {
   const p = BUNDLE.occPercentiles;
   const mRel = (REFINED.monthVsJuly && REFINED.monthVsJuly[monthNum]) ? REFINED.monthVsJuly[monthNum] : 1.0;
   const mult = 1 + (mRel - 1) * 0.40;
-  if (occ >= p.p99 * mult) return '초포화 경보 (계절보정 상위 1%)';
-  if (occ >= p.p95 * mult) return '혼잡 경보 (계절보정 상위 5%)';
-  if (occ >= p.p90 * mult) return '혼잡 주의 (계절보정 상위 10%)';
-  if (occ >= p.p75 * mult) return '다소 혼잡 (상위 25%)';
-  if (occ >= p.p50 * mult) return '보통 (평시 중앙값 이상)';
-  return '여유 (평시 이하)';
+  if (occ >= p.p99 * mult) return '매우 혼잡 (만차 임박)';
+  if (occ >= p.p95 * mult) return '혼잡 (서두르세요)';
+  if (occ >= p.p90 * mult) return '다소 혼잡';
+  if (occ >= p.p75 * mult) return '약간 붐빔';
+  if (occ >= p.p50 * mult) return '보통';
+  return '여유';
 }
 
 function renderTimingChips(isConcert, showHour) {
@@ -1856,7 +1864,7 @@ function renderVisitor() {
   }
 
   const advEl = document.getElementById('weatherAdvice');
-  if (isRain) advEl.textContent = activeVenue === 'none' ? '☔ 비 반영: 일반 나들이 주차 -6.3% 감소 · 구역 혼잡압력 +7.5%p' : '☔ 비 반영: 공연객 비이탈 · 15분 회차 +1.8%p · LPM 구역만차압력 +7.5%p';
+  if (isRain) advEl.textContent = activeVenue === 'none' ? '☔ 비 예보: 평소보다 공원 방문 차량이 다소 적은 편입니다' : '☔ 비 예보: 공연 관람객은 자차 이동이 줄지 않아 더 혼잡할 수 있어요';
   else if (tempC <= 8) advEl.textContent = '🧥 쌀쌀함(' + tempC + '°C) · 야외 대기 시 겉옷 챙기세요';
   else if (tempC >= 28) advEl.textContent = '🥤 더위(' + tempC + '°C) · 생수 지참(음수대 18개소)';
   else advEl.textContent = '👍 야외 이동 쾌적한 날씨';
@@ -1869,77 +1877,60 @@ function renderVisitor() {
   const highOccWarn = (est.occ >= 1650 || est.consAvail <= 280);
   const transitRec = (est.occ >= 1200 || (activeVenue === 'broadMega' && est.occ >= 950) || bestZone.availPct < 15 || highOccWarn);
   const pctLabel = getOccPercentileLabel(est.occ, monthNum);
-  const overlapTag = (activeVenue !== 'none' && sc.overlapCount >= 2) ? ` · 공연 ${sc.overlapCount}건 동시 개최` : '';
+  const overlapTag = (activeVenue !== 'none' && sc.overlapCount >= 2) ? ` · 공연 ${sc.overlapCount}건 동시 진행` : '';
   const escalatedNote = (activeVenue !== 'none' && sc.chosenTier && activeVenue !== sc.chosenTier)
-    ? ` · 타 공연장 대형 중첩: ${sc.sameDayEvents.map(e => e.plc.split('(')[0]).slice(0, 3).join('+')}`
-    : (activeVenue !== 'none' && sc.overlapCount >= 2)
-    ? ` · 동시 개최 ${sc.overlapCount}건: ${sc.sameDayEvents.map(e => fmtShowTitle(e.title, 22)).slice(0, 3).join(', ')}`
+    ? ` · 다른 공연(${sc.sameDayEvents.map(e => e.plc.split('(')[0]).slice(0, 2).join('·')}) 영향으로 혼잡`
     : (activeVenue === 'none' && sc.overlapCount > 0)
-    ? ` ※ 참고: 선택한 날짜에 공원 내 공연 ${sc.overlapCount}건이 예정되어 실제 혼잡이 더 높을 수 있습니다.`
+    ? ` (참고: 당일 공연 ${sc.overlapCount}건 예정)`
     : '';
-  const rainDesc = isRain ? (activeVenue === 'none' ? ' · ☔ 우천 일반 -6.3% 반영' : ' · ☔ 우천 회차+1.8%p · 구역만차+7.5%p 반영') : '';
-  const consNote = (highOccWarn ? ` · 🛡 하위15% 보장여유: ${est.consAvail.toLocaleString()}대` : '') + rainDesc;
+  const expAvailAll = Math.max(0, TOTAL_PARK_CAP - est.occ);
 
   const hero = document.getElementById('heroCard');
   hero.className = 'hero-card';
   if (est.occ >= 1200 || (activeVenue === 'broadMega' && est.occ >= 950)) {
     hero.classList.add('danger');
-    document.getElementById('heroBadge').textContent = `🚨 주차 포화 · ${pctLabel}${overlapTag}`;
-    document.getElementById('heroTitle').textContent = `지하철(5·9호선) 최우선 · 자차 시 ${bestZone.zone} 추천`;
-    document.getElementById('heroDesc').textContent = activeVenue === 'broadMega'
-      ? `${fmtMin(arriveMin)} 예상 체류 ${est.occ.toLocaleString()}대 · 대중·성인 팬층 자차 집중${escalatedNote}${consNote}`
-      : `${fmtMin(arriveMin)} 예상 체류 ${est.occ.toLocaleString()}대 (${est.low.toLocaleString()}~${est.high.toLocaleString()}대)${escalatedNote}${consNote}`;
+    document.getElementById('heroBadge').textContent = `🚨 주차 매우 혼잡${overlapTag}`;
+    document.getElementById('heroTitle').textContent = `지하철(5·9호선) 이용 권장 · 자차 시 ${bestZone.zone} 추천`;
+    document.getElementById('heroDesc').textContent = `${fmtMin(arriveMin)} 도착 기준 공원 내 주차 여력이 적어요(약 ${expAvailAll.toLocaleString()}대 예상). 대중교통이나 공원 밖 공영주차장을 권장합니다.${escalatedNote}`;
   } else if (selZoneInfo.availPct < 25 || est.occ >= 850) {
     hero.classList.add('warn');
-    document.getElementById('heroBadge').textContent = `⚠️ 혼잡 주의 · ${pctLabel}${overlapTag}`;
+    document.getElementById('heroBadge').textContent = `⚠️ 혼잡 주의${overlapTag}`;
     document.getElementById('heroTitle').textContent = zone === bestZone.zone
-      ? `${zone} 주차 권장 (여유 ${selZoneInfo.availCars}대 · ${selZoneInfo.availPct}%)`
-      : `${bestZone.zone} 주차 추천 (여유 ${bestZone.availCars}대 · ${bestZone.availPct}%)`;
+      ? `${zone} 주차 권장 (약 ${selZoneInfo.availCars}대 여유)`
+      : `${bestZone.zone} 주차 추천 (약 ${bestZone.availCars}대 여유)`;
     document.getElementById('heroDesc').textContent = activeVenue === 'idolMega'
-      ? `${fmtMin(arriveMin)} 예상 체류 ${est.occ.toLocaleString()}대 · K-POP 회차(픽업) 비중 높아 게이트 진입 서행${escalatedNote}${consNote}`
-      : `${fmtMin(arriveMin)} 예상 체류 ${est.occ.toLocaleString()}대 · ${bestMeta.gate} 방면 진입 권장${escalatedNote}${consNote}`;
+      ? `${fmtMin(arriveMin)} 예상 여유 약 ${expAvailAll.toLocaleString()}대 · 배웅·픽업 차량이 많아 입구 진입이 느릴 수 있어요.${escalatedNote}`
+      : `${fmtMin(arriveMin)} 예상 여유 약 ${expAvailAll.toLocaleString()}대 · 비교적 덜 막히는 ${bestMeta.gate} 방면 진입을 추천합니다.${escalatedNote}`;
   } else {
     hero.classList.add('good');
-    document.getElementById('heroBadge').textContent = `✅ 비교적 여유 · ${pctLabel}${overlapTag}`;
-    document.getElementById('heroTitle').textContent = `${bestMeta.gate} → ${bestZone.zone} 직진 추천 (여유 ${bestZone.availCars}대)`;
-    document.getElementById('heroDesc').textContent = `${fmtMin(arriveMin)} 전체 예상 체류 ${est.occ.toLocaleString()}대 · 선택하신 ${zone} 약 ${selZoneInfo.availCars}대(${selZoneInfo.availPct}%) 여유${escalatedNote}`;
+    document.getElementById('heroBadge').textContent = `✅ 비교적 여유${overlapTag}`;
+    document.getElementById('heroTitle').textContent = `${bestMeta.gate} → ${bestZone.zone} 추천 (약 ${bestZone.availCars}대 여유)`;
+    document.getElementById('heroDesc').textContent = `${fmtMin(arriveMin)} 예상 여유 약 ${expAvailAll.toLocaleString()}대 · 선택하신 ${zone} 약 ${selZoneInfo.availCars}대 여유${escalatedNote}`;
   }
 
-  // Instant Best Parking Recommendation Banner + Anti-Herding Weighted Dispersion Portfolio
+  // Clean, visitor-friendly action banner (engineering metrics live in Operator tab)
   const bannerEl = document.getElementById('bestParkBanner');
   bannerEl.className = 'rec-banner' + (transitRec || recInfo.divertToExternal ? ' transit' : '');
-  const splitTxt = (recInfo.allocations || []).map(a => `${a.zone} ${a.allocShare}%`).join(' · ');
-  const splitColors = ['#059669', '#0284c7', '#6366f1'];
-  const splitBarHtml = (recInfo.allocations || []).map((a, idx) =>
-    `<div class="split-seg" style="width:${a.allocShare}%; background:${splitColors[idx % splitColors.length]};" title="${a.zone} ${a.allocShare}% 배분"></div>`
-  ).join('');
   const jLotInfo = LIVE_BUNDLE?.jamsilLot;
-  const extMsg = jLotInfo ? `잠실역 공영(실시간 ${jLotInfo.avail}대)` : '잠실역 공영(357면)';
-  const herdGuardMsg = recInfo.divertToExternal
-    ? `🚨 <strong>서킷브레이커 작동:</strong> 동시 유입(+${recInfo.redirectPool}대 가정) 반영 시 내부 구역 전체 포화(&lt;15%) → <strong>${extMsg} · 방이동·지하철 외부 분산 전환</strong>`
-    : recInfo.herdingReversalAvoided
-    ? `⚖️ <strong>쏠림 역전 방지:</strong> 100% 단일 추천 시 ${recInfo.primaryZone.zone} 여유가 ${recInfo.naiveTopPct}%로 역전되나, 가중 분산(+${recInfo.redirectPool}대 기준)으로 <strong>${recInfo.primaryZone.postSplitPct}%</strong> 유지`
-    : `⚖️ <strong>쏠림 방지 자동 분산:</strong> ${splitTxt} (서킷브레이커: ${recInfo.circuitBroken ? '⚠️ ' + recInfo.circuitReason : '정상'})`;
+  const extMsg = jLotInfo ? `잠실역 공영(현재 ${jLotInfo.avail}대 빈자리)` : '잠실역 공영(357면)';
   const queueWarnZones = (recInfo.zones || []).filter(z => z.queueLevel === 'queue_warn' || z.queueLevel === 'blocked');
   const avoidedGates = [...new Set(queueWarnZones.filter(z => z.zone !== bestZone.zone).map(z => ZONE_META[z.zone].gate))];
   const queueAlertNote = (bestZone.queueLevel === 'queue_warn' || bestZone.queueLevel === 'blocked')
-    ? `<div style="margin-top:5px; font-size:0.75rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:7px; padding:4px 8px;">⏳ <strong>진입 대기열 주의:</strong> 내부 빈자리(${bestZone.postSplitAvail}대)와 별개로 ${bestMeta.gate} 진입로(${bestZone.gateSpeedTxt})가 느려 차단기 앞 대기가 생길 수 있습니다. (간선도로 링크 기준 · 현장 체감은 아래 제보 버튼으로 보완)</div>`
+    ? `<div style="margin-top:5px; font-size:0.76rem; color:#92400e;">⏳ <strong>입구 대기열 주의:</strong> 빈자리와 별개로 ${bestMeta.gate} 도로가 느려(${bestZone.gateSpeedTxt}) 입구 진입 대기가 있을 수 있어요.</div>`
     : avoidedGates.length
-    ? `<div style="margin-top:5px; font-size:0.75rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px; padding:4px 8px;">🚦 <strong>진입 정체·대기열 회피:</strong> ${avoidedGates.slice(0, 2).join('·')} 방면 도로 서행/정체 반영 → 상대적으로 원활한 <strong>${bestMeta.gate}</strong> 측 우선 배정</div>`
+    ? `<div style="margin-top:5px; font-size:0.76rem; color:#1e40af;">🚦 <strong>덜 막히는 길 안내:</strong> ${avoidedGates.slice(0, 2).join('·')} 쪽 도로가 느려 비교적 원활한 <strong>${bestMeta.gate}</strong> 방면을 추천해 드립니다.</div>`
     : '';
   const bannerHead = (transitRec || recInfo.divertToExternal)
-    ? `<strong>🚇 지하철 · 외부 ${extMsg} 최우선</strong> · 잔여 시 내부 대안: <strong style="color:#047857;">${bestZone.zone} (${bestMeta.gate})</strong>`
-    : `<strong>⭐ 세션 분산 배정: <span style="color:#047857;">${bestZone.zone} (${bestMeta.label.replace(/^[^ ]+ /, '')})</span></strong>`;
+    ? `<strong>🚇 대중교통 · ${extMsg} 이용 추천</strong> <span style="font-size:0.82rem; font-weight:600; color:#475569;">(자차 시 ${bestZone.zone} · ${bestMeta.gate})</span>`
+    : `<strong>⭐ 가장 무난한 추천: <span style="color:#047857;">${bestZone.zone} · ${bestMeta.gate} 방면</span></strong>`;
   const subAvailMsg = recInfo.divertToExternal
-    ? `${fmtMin(arriveMin)} 내부 잔여(배분전 ${bestZone.availCars}대 · 배분후 ${bestZone.postSplitAvail}대) · 외부 환승 강력 권장`
-    : `${fmtMin(arriveMin)} 예상 <strong>${bestZone.postSplitAvail}대 여유 (${bestZone.postSplitPct}%, 배분후)</strong> · 도보 약 ${bestZone.walkMin}분 · ${bestMeta.addr}`;
+    ? `${fmtMin(arriveMin)} 도착 시 내부 주차 여력이 적어 외부 환승을 추천합니다 · 도보 약 ${bestZone.walkMin}분`
+    : `${fmtMin(arriveMin)} 도착 예상 <strong>약 ${bestZone.postSplitAvail}대 여유</strong> · 목적지 도보 약 ${bestZone.walkMin}분 · ${bestMeta.addr}`;
   bannerEl.innerHTML = `
-    <div style="font-size:0.88rem; line-height:1.45; flex:1; min-width:250px;">
+    <div style="font-size:0.89rem; line-height:1.45; flex:1; min-width:250px;">
       ${bannerHead}<br/>
-      <span style="color:#334155; font-size:0.82rem;">${subAvailMsg}</span>
-      <div style="margin-top:6px; font-size:0.76rem; color:#1e293b;">${herdGuardMsg}${recInfo.divertToExternal ? '' : ' · 배분비율: <strong>' + splitTxt + '</strong>'}</div>
+      <span style="color:#334155; font-size:0.83rem;">${subAvailMsg}</span>
       ${queueAlertNote}
-      <div class="split-bar">${splitBarHtml}</div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       ${zone !== bestZone.zone ? `<button type="button" id="btnSelectBestZone" class="btn-mini">🎯 ${bestZone.zone} 선택</button>` : ''}
@@ -1963,9 +1954,9 @@ function renderVisitor() {
       heroPlanB.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; padding:11px 14px; border-radius:12px; background:var(--danger-bg); border:1px solid #FECDD3; color:var(--danger-text); font-size:0.83rem;';
       heroPlanB.innerHTML = `
         <div>
-          <strong>🚨 포화 시 공원 밖 '플랜 B' 공영주차장:</strong>
-          <span class="badge b-good" style="margin-left:4px;">잠실역 공영(시) · ${jamStat}</span>
-          <span class="badge" style="background:#fff; color:var(--text-sub); border:1px solid var(--border); margin-left:4px;">방이동 공영(131면·토/휴일 무료)</span>
+          <strong>🚨 만차 시 외부 '플랜 B':</strong>
+          <span class="badge b-good" style="margin-left:4px;">잠실역 공영 · ${jamStat}</span>
+          <span class="badge" style="background:#fff; color:var(--text-sub); border:1px solid var(--border); margin-left:4px;">방이동 공영(토/휴일 무료)</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <a href="https://map.naver.com/p/search/%EC%9E%A0%EC%8B%A4%EC%97%AD%20%EA%B3%B5%EC%98%81%EC%A3%BC%EC%B0%A8%EC%9E%A5" target="_blank" rel="noopener noreferrer" class="btn-mini rec">📍 잠실공영 지도 ↗</a>
@@ -1977,49 +1968,32 @@ function renderVisitor() {
     }
   }
 
-  // Real-Time Gate Roads & Flow Speed Strip
+  // Clean 4-gate traffic strip for visitors (no sensor/rate clutter)
   const gateBar = document.getElementById('gateTrafficBar');
   if (gateBar) {
     const gr = LIVE_BUNDLE?.gateRoads;
     const roadChip = (lbl, info) => {
-      if (!info) return `<span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">${lbl} 조회중</span>`;
+      if (!info) return `<span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">${lbl} 확인중</span>`;
       const cls = info.idx === '정체' ? 'b-danger' : info.idx === '서행' ? 'b-warn' : 'b-good';
-      return `<span class="badge ${cls}">${lbl} ${info.spd}km/h (${info.idx})</span>`;
+      return `<span class="badge ${cls}">${lbl} ${Math.round(info.spd)}k · ${info.idx}</span>`;
     };
-    const tr = LIVE_BUNDLE?.trend30m || LIVE_BUNDLE?.trend15m;
-    const trendChip = tr
-      ? `<span class="badge ${tr.ratePerHr > 80 ? 'b-danger' : tr.ratePerHr < -50 ? 'b-good' : 'b-warn'}">실시간 유입 ${tr.ratePerHr >= 0 ? '+' : ''}${tr.ratePerHr}대/h (${tr.spanMin}분)</span>`
-      : `<span class="badge" style="background:#eff6ff; color:#0369a1; border:1px solid #bae6fd;">1분 수집 가동 중</span>`;
-    const crChip = LIVE_BUNDLE?.crowd
-      ? `<span style="color:#334155;">👥 체류인구 <strong>${LIVE_BUNDLE.crowd.min.toLocaleString()}~${LIVE_BUNDLE.crowd.max.toLocaleString()}명</strong>(${LIVE_BUNDLE.crowd.lvl} · 40~60대 ${LIVE_BUNDLE.crowd.age4060}%)</span>`
-      : '';
-    const staleBadge = (LIVE_BUNDLE?.staleMin > 15)
-      ? `<span class="badge b-warn">⏱ 센서 갱신 지연 ${LIVE_BUNDLE.staleMin}분</span>`
-      : '';
     const curOccPctNow = Math.round(((LIVE_PARKING_SUM != null ? computeNowParkState(LIVE_PARKING_SUM, LIVE_BUNDLE?.selfLearning?.overnightBaseline || 0).netUsed : est.occ) / TOTAL_PARK_CAP) * 100);
     const slowGates = [
-      ['북2', gr?.north2], ['동2', gr?.east2], ['남2', gr?.south2], ['서·남4', gr?.west]
+      ['북2문', gr?.north2], ['동2문', gr?.east2], ['남2문', gr?.south2], ['서·남4문', gr?.west]
     ].filter(([, inf]) => {
       const q = assessGateQueue(inf, null, curOccPctNow, est.shortRate);
       return q.level === 'blocked' || q.level === 'queue_warn';
     }).map(([n]) => n);
     const queueChip = slowGates.length
-      ? `<span class="badge b-warn" title="빈자리가 있어도 간선도로 서행·정체 시 게이트 앞 진입 대기열이 발생할 수 있습니다 (짧은 차단기 대기열은 현장제보로 보완)">⏳ ${slowGates.join('·')} 진입대기줄 주의</span>`
-      : '';
-    const outBadge = (LIVE_BUNDLE?.outliersFiltered > 0)
-      ? `<span class="badge b-good">🛡 이상치 ${LIVE_BUNDLE.outliersFiltered}건 보정</span>`
-      : '';
+      ? `<span class="badge b-warn">⏳ ${slowGates.join('·')} 입구 대기 주의</span>`
+      : `<span class="badge b-good">🟢 진입도로 대체로 원활</span>`;
     gateBar.innerHTML = `
-      <strong style="color:#0f172a;">🚦 게이트 진입도로:</strong>
-      ${roadChip('북2문(강동대로)', gr?.north2)}
-      ${roadChip('동2문(양재대로)', gr?.east2)}
-      ${roadChip('남2문(위례성대로)', gr?.south2)}
+      <strong style="color:#0f172a;">🚦 문별 진입도로:</strong>
+      ${roadChip('북2문', gr?.north2)}
+      ${roadChip('동2문', gr?.east2)}
+      ${roadChip('남2문', gr?.south2)}
       ${roadChip('평화의문·남4', gr?.west)}
       ${queueChip}
-      ${trendChip}
-      ${staleBadge}
-      ${outBadge}
-      ${crChip}
     `;
   }
 
@@ -2034,100 +2008,70 @@ function renderVisitor() {
   document.getElementById('btnNaverMap').textContent = `📍 ${zone} 네이버지도 열기`;
   document.getElementById('zoneAddrHint').textContent = `${zmSel.addr} · ${zmSel.naverQ}`;
 
-  // 1) Current park total availability (aligned identically with top live badge via computeNowParkState)
+  // 1) Current park total availability (visitor-friendly)
   const obNow = LIVE_BUNDLE?.selfLearning?.overnightBaseline || 0;
   if (LIVE_PARKING_SUM != null) {
     const st = computeNowParkState(LIVE_PARKING_SUM, obNow);
-    document.getElementById('feelNowAvail').textContent = `${st.availTotal.toLocaleString()}대 (${st.availPct}%)`;
-    document.getElementById('feelNowSub').textContent = obNow > 0
-      ? `API 원시 ${st.raw.toLocaleString()}대 - 야간기저 ${obNow.toLocaleString()}대 → 당일 실유동 ${st.netUsed.toLocaleString()}대`
-      : `현재 ${st.raw.toLocaleString()} / 2,200대 주차 중`;
+    document.getElementById('feelNowAvail').textContent = `약 ${st.availTotal.toLocaleString()}대`;
+    document.getElementById('feelNowSub').textContent = `전체 중 ${Math.round(Number(st.availPct))}% 빈자리 (실시간)`;
   } else {
-    document.getElementById('feelNowAvail').textContent = '조회 중...';
-    document.getElementById('feelNowSub').textContent = '정원 2,200대 기준';
+    document.getElementById('feelNowAvail').textContent = '확인 중...';
+    document.getElementById('feelNowSub').textContent = '실시간 주차 데이터 불러오는 중';
   }
 
-  // 2) Arrival time expected park availability (Model prediction + Quantile P15)
+  // 2) Arrival time expected park availability
   const arrAvail = Math.max(0, TOTAL_PARK_CAP - est.occ);
-  const arrPct = ((arrAvail / TOTAL_PARK_CAP) * 100).toFixed(1);
-  document.getElementById('feelWait').textContent = `${arrAvail.toLocaleString()}대 (${arrPct}%)`;
-  const nowcastNote = est.nowcastApplied ? ` · 📡 실시간 보정 ${est.nowcastShift >= 0 ? '+' : ''}${est.nowcastShift}대` : '';
-  const slNote = Math.abs(est.learnedDelta || 0) >= 10 ? ` · 🧠 자가학습 ${est.learnedDelta >= 0 ? '+' : ''}${est.learnedDelta}대` : '';
-  const consSub = highOccWarn ? ` · 🛡 하위15% 보장 ${est.consAvail.toLocaleString()}대` : '';
-  document.getElementById('feelWaitSub').textContent = `예상 체류 ${est.occ.toLocaleString()}대 · ${zone} 약 ${selZoneInfo.availCars}대(${selZoneInfo.availPct}%)${consSub}${slNote}${nowcastNote}`;
+  const arrPct = Math.round((arrAvail / TOTAL_PARK_CAP) * 100);
+  document.getElementById('feelWait').textContent = `약 ${arrAvail.toLocaleString()}대 (${arrPct}%)`;
+  document.getElementById('feelWaitSub').textContent = `선택하신 ${zone}은 약 ${selZoneInfo.availCars}대 여유 예상`;
 
-  const turnLabel = est.shortRate >= 50 ? '매우 높음 (2대 중 1대)' : est.shortRate >= 40 ? '높음' : '보통';
+  const turnLabel = est.shortRate >= 50 ? '픽업 차량 매우 많음' : est.shortRate >= 40 ? '픽업 차량 많은 편' : '보통';
   document.getElementById('feelTurn').textContent = pctLabel;
-  document.getElementById('feelTurnSub').textContent = `15분 내 회차 ${est.shortRate}% (${turnLabel})`;
+  document.getElementById('feelTurnSub').textContent = `15분 내 배웅·회차 약 ${est.shortRate}% (${turnLabel})`;
 
-  document.getElementById('feelRoute').textContent = (transitRec || recInfo.divertToExternal) ? `🚇 지하철 · 잠실공영 우회` : `🅿️ ${bestZone.zone} 분산배정`;
+  document.getElementById('feelRoute').textContent = (transitRec || recInfo.divertToExternal) ? `🚇 지하철 · 잠실공영` : `🅿️ ${bestZone.zone} 추천`;
   document.getElementById('feelRouteSub').textContent = recInfo.divertToExternal
-    ? `서킷브레이커 작동 · 내부잔여 ${bestZone.zone}(${bestZone.availCars}대)보다 외부 환승 유리`
-    : `${bestZone.zone} 배분(${bestZone.allocShare || 100}%) 후 여유 ${bestZone.postSplitAvail ?? bestZone.availCars}대 · 도보 ${bestZone.walkMin}분`;
+    ? `공원 혼잡 예상 → 외부 주차 · 지하철 권장`
+    : `${bestMeta.gate} 방면 · 목적지 도보 약 ${bestZone.walkMin}분`;
 
-  // Render Per-Zone Current vs Arrival Capacity Table with Visual Bars
-  const nowTotalUsed = LIVE_PARKING_SUM != null ? Math.max(40, LIVE_PARKING_SUM - obNow) : 550;
-  const kstNowObj = new Date(Date.now() + 9 * 3600 * 1000);
-  const nowKstMin = kstNowObj.getUTCHours() * 60 + kstNowObj.getUTCMinutes();
-  const nowKstDow = kstNowObj.getUTCDay();
-  const nowIsWeekend = (nowKstDow === 0 || nowKstDow === 6) ? 1 : 0;
+  // Clean 5-column Zone Table for Visitors
   const availBarColor = pct => pct >= 35 ? '#10b981' : pct >= 15 ? '#f59e0b' : '#ef4444';
   const zRows = Object.keys(ZONE_META).map(zk => {
     const zInfo = ZONE_META[zk];
-    const curZ = estimateZoneAvailability(zk, nowTotalUsed, 'none', nowIsWeekend, 0, 14, nowKstMin);
     const arrZ = recInfo.zones.find(z => z.zone === zk);
-    const cBadge = curZ.availPct < 15 ? 'b-danger' : curZ.availPct < 35 ? 'b-warn' : 'b-good';
     const aBadge = arrZ.availPct < 15 ? 'b-danger' : arrZ.availPct < 35 ? 'b-warn' : 'b-good';
     const isSel = zk === zone;
     const isBest = zk === bestZone.zone;
     const rInfo = arrZ.roadInfo;
-    const altNote = arrZ.altRoadInfo
-      ? `<div style="font-size:0.69rem; color:var(--muted); margin-top:2px;">우회 ${arrZ.altGateName} ${arrZ.altRoadInfo.spd}k (${arrZ.altRoadInfo.idx})</div>`
-      : '';
-    const qNote = arrZ.queueLevel === 'queue_warn'
-      ? `<div style="font-size:0.68rem; color:#b45309; font-weight:700; margin-top:2px;">⏳ 진입대기 주의</div>`
-      : arrZ.queueLevel === 'blocked'
-      ? `<div style="font-size:0.68rem; color:#dc2626; font-weight:700; margin-top:2px;">🚨 정체·대기 경고</div>`
-      : '';
-    const rBadge = rInfo
-      ? `<span class="badge ${rInfo.idx === '정체' ? 'b-danger' : rInfo.idx === '서행' ? 'b-warn' : 'b-good'}">${rInfo.spd}km/h ${rInfo.idx}</span>${altNote}${qNote}`
-      : `<span style="color:var(--muted); font-size:0.75rem;">대기</span>`;
+    const roadCls = !rInfo ? '' : (arrZ.queueLevel === 'blocked' || rInfo.idx === '정체') ? 'b-danger' : (arrZ.queueLevel === 'queue_warn' || rInfo.idx === '서행') ? 'b-warn' : 'b-good';
+    const roadTxt = !rInfo
+      ? '<span style="color:var(--muted); font-size:0.75rem;">확인중</span>'
+      : arrZ.queueLevel === 'queue_warn'
+      ? `<span class="badge ${roadCls}">${Math.round(rInfo.spd)}k · 대기주의</span>`
+      : `<span class="badge ${roadCls}">${Math.round(rInfo.spd)}k · ${rInfo.idx}</span>`;
     const latestRep = (LIVE_BUNDLE?.reports || []).filter(rp => rp.zone === zk).slice(-1)[0];
     const repTag = latestRep
-      ? ` <span class="badge ${latestRep.status === 'full' ? 'b-danger' : latestRep.status === 'busy' ? 'b-warn' : 'b-good'}">제보:${latestRep.status === 'full' ? '만차' : latestRep.status === 'busy' ? '혼잡' : '원활'}(${latestRep.kst})</span>`
+      ? ` <span class="badge ${latestRep.status === 'full' ? 'b-danger' : latestRep.status === 'busy' ? 'b-warn' : 'b-good'}">현장:${latestRep.status === 'full' ? '만차' : latestRep.status === 'busy' ? '혼잡' : '원활'}</span>`
       : '';
     const statusBadge = arrZ.blockedByReport
-      ? `<span class="badge b-danger">⛔ 제보만차 차단</span>`
+      ? `<span class="badge b-danger">만차 제보</span>`
       : arrZ.roadCircuit
-      ? `<span class="badge b-danger">⛔ 진입정체 우회</span>`
+      ? `<span class="badge b-danger">정체 우회</span>`
       : isBest
-      ? `<span class="badge b-good">⭐ 세션배정 (${arrZ.allocShare}%)</span>`
-      : arrZ.allocShare > 0
-      ? `<span class="badge b-good">⚖️ 분산배정 ${arrZ.allocShare}%</span>`
-      : arrZ.availPct >= 35 ? `<span class="badge b-good">🟢 여유</span>`
-      : arrZ.availPct >= 15 ? `<span class="badge b-warn">🟡 보통</span>`
-      : `<span class="badge b-danger">🔴 혼잡</span>`;
-    const rowBg = isBest ? 'background:rgba(16,185,129,0.10);' : isSel ? 'background:rgba(56,189,248,0.10);' : '';
-    const spillBadge = arrZ.spillAdded > 0
-      ? ` <span style="color:#b45309; font-size:0.72rem; font-weight:700;">(풍선효과 +${arrZ.spillAdded}대)</span>`
-      : '';
+      ? `<span class="badge b-good">⭐ 추천</span>`
+      : arrZ.availPct >= 35 ? `<span class="badge b-good">여유</span>`
+      : arrZ.availPct >= 15 ? `<span class="badge b-warn">보통</span>`
+      : `<span class="badge b-danger">혼잡</span>`;
+    const rowBg = isBest ? 'background:rgba(16,185,129,0.08);' : isSel ? 'background:rgba(56,189,248,0.08);' : '';
     return `<tr style="${rowBg}">
       <td>
         <a href="${naverMapUrl(zInfo.naverQ)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:700; text-decoration:none;">📍 ${zk}</a>
-        <span style="color:var(--muted); font-size:0.75rem;">(${zInfo.gate})</span>
-        ${isBest ? '<span style="color:#059669; font-size:0.74rem; font-weight:800; margin-left:4px;">★추천</span>' : ''}${repTag}
+        <span style="color:var(--muted); font-size:0.75rem;">(${zInfo.gate})</span>${repTag}
       </td>
-      <td class="num">${zInfo.cap}대</td>
-      <td class="num">${rBadge}</td>
+      <td class="num">${roadTxt}</td>
       <td class="num">
         <div class="avail-wrap">
-          <span class="badge ${cBadge}">약 ${curZ.availCars}대 (${curZ.availPct}% 추정)</span>
-          <div class="avail-bar"><div class="avail-fill" style="width:${curZ.availPct}%; background:${availBarColor(curZ.availPct)};"></div></div>
-        </div>
-      </td>
-      <td class="num">
-        <div class="avail-wrap">
-          <span class="badge ${aBadge}">약 ${arrZ.availCars}대 (${arrZ.availPct}% 추정)${spillBadge}</span>
+          <span class="badge ${aBadge}">약 ${arrZ.availCars}대 (${Math.round(arrZ.availPct)}%)</span>
           <div class="avail-bar lg"><div class="avail-fill" style="width:${arrZ.availPct}%; background:${availBarColor(arrZ.availPct)};"></div></div>
         </div>
       </td>
@@ -2138,16 +2082,17 @@ function renderVisitor() {
   document.getElementById('tblZoneAvailability').innerHTML = `
     <thead>
       <tr>
-        <th>주차구역 (클릭 시 네이버지도)</th>
-        <th class="num">정원</th>
-        <th class="num">진입도로 (실측)</th>
-        <th class="num">현재 추정 (센서 X)</th>
-        <th class="num">${fmtMin(arriveMin)} 도착 예상 (추정)</th>
-        <th class="num">상태 · 추천</th>
+        <th>주차구역 (출입문)</th>
+        <th class="num">진입도로</th>
+        <th class="num">${fmtMin(arriveMin)} 도착 예상 여유</th>
+        <th class="num">상태 · 도보</th>
         <th>길찾기</th>
       </tr>
     </thead>
     <tbody>${zRows}</tbody>`;
+
+  LAST_VISITOR_CTX = { sc, est, recInfo, transitRec, highOccWarn, obNow, zone };
+  renderOperatorTelemetry();
 
   // Continuous 15-min curve SVG with prediction band [low, high]
   const slots = [];
@@ -2230,90 +2175,86 @@ function renderReturnView(sc, est, isRain, relMin) {
   const winEnd = isConcert ? Math.min(23, sc.showHour + 3) : 20;
   const delayTime = isConcert ? `${winEnd}:00 ~ ${winEnd}:30` : '18:30 이후';
   const badgeTxt = isConcert
-    ? `🚨 종료 직후 출차·회차 충돌 경보 (시작 ${sc.showHour}:00 → 예상 종료창 ${winStart}:00~${winEnd}:30)`
-    : '🌿 일반 나들이 귀가·출차 분산 가이드 (22시 차량 통제 유의)';
+    ? `🚨 공연 종료 직후 출차·마중 혼잡 주의 (예상 종료 ${winStart}:00~${winEnd}:30)`
+    : '🌿 일반 나들이 귀가 가이드 (차량 22시까지 입차 가능)';
 
   const gBadge = (nm, info) => !info
-    ? `<span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">${nm} 대기</span>`
-    : `<span class="badge ${info.idx === '정체' ? 'b-danger' : info.idx === '서행' ? 'b-warn' : 'b-good'}">${nm} ${info.spd}km/h (${info.idx})</span>`;
+    ? `<span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">${nm} 확인중</span>`
+    : `<span class="badge ${info.idx === '정체' ? 'b-danger' : info.idx === '서행' ? 'b-warn' : 'b-good'}">${nm} ${Math.round(info.spd)}k · ${info.idx}</span>`;
 
   pane.innerHTML = `
     <div class="hero-card ${isConcert ? 'warn' : 'good'}" style="margin-bottom:14px;">
       <div class="hero-top">
         <div>
           <span class="hero-badge">${badgeTxt}</span>
-          <h2 class="hero-title">${isConcert ? `공연 후 귀가 분산: 즉시 출차 대신 +30분 대기 · 3개역 분산 (${wOl}/${wHb}/${wMc}%)` : '평시 귀가: 몽촌토성·한성백제·올림픽공원역 균형 이용'}</h2>
+          <h2 class="hero-title">${isConcert ? '공연 끝나면 바로 나가지 마시고 +30분 후 출차하세요' : '귀가 시 지하철 3개역 분산 이용으로 빠르게 이동하세요'}</h2>
           <p class="hero-desc">${isConcert
-            ? `실측 이벤트 스터디 기준 종료 구간(T+3h)에 <strong>출차 ${es3.mega_outflow}대/h</strong>와 <strong>15분 픽업 회차 ${es3.mega_shortTurnPct}%</strong>(중·소형 공연 ${es3.mid_shortTurnPct}%)가 정면 충돌합니다. <em>※ 공연 러닝타임·앵콜에 따라 종료 시각이 ±30분 변동되므로 구간 기준으로 안내합니다.</em>`
-            : '평상시 차량 입차는 22:00까지, 평화의광장·만남의광장 도보 개방은 24:00까지입니다(야간 대형행사 시 출차 탄력 운영).'}</p>
+            ? '공연 직후엔 출차 차량과 마중 차량이 한꺼번에 몰려 출차 대기가 깁니다. 30~35분만 여유를 두시면 출차 혼잡이 절반 이하로 줄어듭니다.'
+            : '평상시 차량 입차는 22:00까지, 평화의광장·만남의광장 도보 출입은 24:00까지 가능합니다.'}</p>
         </div>
         <div class="weather-box">
-          <strong>⚖️ 쏠림 방지 지하철 배분</strong><br/>
-          <span>올팍(5·9) ${wOl}% · 한성백제(9) ${wHb}% · 몽촌토성(8) ${wMc}%</span>
-          <div class="split-bar">
-            <div class="split-seg" style="width:${wOl}%; background:#ef4444;"></div>
-            <div class="split-seg" style="width:${wHb}%; background:#0284c7;"></div>
-            <div class="split-seg" style="width:${wMc}%; background:#059669;"></div>
-          </div>
+          <strong>🚇 빠른 귀가 지하철 추천</strong><br/>
+          <span>1순위 한성백제역(9) · 몽촌토성역(8)</span><br/>
+          <small style="color:var(--muted);">올림픽공원역은 개찰구 대기 길어 우회 권장</small>
         </div>
       </div>
 
       <div class="feel-grid">
         <div class="feel-item">
-          <div class="f-lbl">종료 직후 출차 (T+3h 실측)</div>
-          <div class="f-val" style="color:var(--danger);">${es3.mega_outflow}대/h</div>
-          <div class="f-sub">단기 픽업 회차율 ${es3.mega_shortTurnPct}% 충돌</div>
+          <div class="f-lbl">종료 직후 출차</div>
+          <div class="f-val" style="color:var(--danger);">매우 혼잡</div>
+          <div class="f-sub">출차·마중 차량 정면 충돌</div>
         </div>
         <div class="feel-item is-live">
-          <div class="f-lbl">+35분 지연 출차 (T+4h 실측)</div>
-          <div class="f-val" style="color:var(--good);">${es4.mega_outflow}대/h (-${delayDropPct}%)</div>
-          <div class="f-sub">${delayTime} 출차 시 출차부하 절반 이하</div>
+          <div class="f-lbl">+30분 여유 후 출차</div>
+          <div class="f-val" style="color:var(--good);">부하 -${delayDropPct}%</div>
+          <div class="f-sub">${delayTime} 출발 시 쾌적 출차</div>
         </div>
         <div class="feel-item">
-          <div class="f-lbl">픽업(마중) 차량 외부 분리</div>
-          <div class="f-val">남4문·한성백제 ${wPickWest}%</div>
-          <div class="f-sub">원내 P4·P5 진입 시 양방향 교착</div>
+          <div class="f-lbl">마중(픽업) 추천 위치</div>
+          <div class="f-val">남4문 · 한성백제역</div>
+          <div class="f-sub">공원 안 진입 시 양방향 정체</div>
         </div>
         <div class="feel-item">
-          <div class="f-lbl">대중교통 쏠림 방지 1순위</div>
-          <div class="f-val">한성백제·몽촌토성</div>
-          <div class="f-sub">도보 15~20분 · 개찰구 대기 회피</div>
+          <div class="f-lbl">추천 지하철역</div>
+          <div class="f-val">한성백제 · 몽촌토성</div>
+          <div class="f-sub">도보 15~20분 · 개찰구 대기 없음</div>
         </div>
       </div>
     </div>
 
     <div class="grid-2-eq">
       <div class="card">
-        <h2>🚘 자차 출차 · 픽업(마중) 차량 분산 컨트롤</h2>
+        <h2>🚘 자차 출차 · 마중(픽업) 안 막히는 위치</h2>
         <div class="note-box" style="margin-top:0; margin-bottom:10px;">
-          <strong>🚦 실시간 출차 외곽 도로 소통:</strong> ${gBadge('북2문', gr.north2)} ${gBadge('동2문', gr.east2)} ${gBadge('남2문', gr.south2)} ${gBadge('평화의문·남4', gr.west)}
+          <strong>🚦 주변 도로 소통:</strong> ${gBadge('북2문', gr.north2)} ${gBadge('동2문', gr.east2)} ${gBadge('남2문', gr.south2)} ${gBadge('평화의문·남4', gr.west)}
         </div>
         <div class="alt-list">
           <div class="alt-item" style="border-color:#fca5a5; background:#fef2f2;">
             <div>
-              <strong>⛔ 원내 마중(픽업) 진입 자제 · +35분 지연 출차 권장</strong>
-              <small>T+3h 15분 회차 비율 ${es3.mega_shortTurnPct}%(중·소형 공연 ${es3.mid_shortTurnPct}%)로 마중 차량 유입 시 P4·P5 원내 순환로가 즉시 마비됩니다.</small>
+              <strong>⛔ 공원 안 마중 진입 피하기 (+30분 후 출차 추천)</strong>
+              <small>종료 직후 공원 안으로 마중 차가 들어오면 출차 차량과 얽혀 양방향 모두 막힙니다.</small>
             </div>
-            <span class="alt-tag" style="color:#b91c1c; background:#fee2e2; border-color:#fecaca;">출차 -${delayDropPct}%</span>
+            <span class="alt-tag" style="color:#b91c1c; background:#fee2e2; border-color:#fecaca;">정체 -${delayDropPct}%</span>
           </div>
           <div class="alt-item">
             <div>
-              <strong>📍 픽업 존 A (${wPickWest}% 배분) · 남4문 한성백제역 2번출구 앞</strong>
-              <small>올림픽로 변 정차 대기 용이 · 9호선 이용객 동시 픽업 최적</small>
+              <strong>📍 남4문 한성백제역 2번출구 앞 (추천)</strong>
+              <small>올림픽로 대로변 정차 용이 · 9호선 이용객 픽업 최적</small>
             </div>
             <a href="${naverMapUrl('한성백제역 2번출구')}" target="_blank" rel="noopener noreferrer" class="alt-tag" style="text-decoration:none;">지도 ↗</a>
           </div>
           <div class="alt-item">
             <div>
-              <strong>📍 픽업 존 B (${wPickSouth}% 배분) · 남2문 위례성대로 / 몽촌토성역 1번출구</strong>
-              <small>방이동·위례성대로 방면 귀가 차량 분리</small>
+              <strong>📍 남2문 위례성대로 / 몽촌토성역 1번출구</strong>
+              <small>방이동·위례성대로 방면 귀가 시 편한 우회 픽업</small>
             </div>
             <a href="${naverMapUrl('몽촌토성역 1번출구')}" target="_blank" rel="noopener noreferrer" class="alt-tag" style="text-decoration:none;">지도 ↗</a>
           </div>
           <div class="alt-item">
             <div>
-              <strong>📍 픽업 존 C (${wPickJamsil}% 배분) · 잠실역 공영(${jLot ? '실시간 ' + jLot.avail + '대 여유' : '357면'}) 회차 대기</strong>
-              <small>8호선·버스 1~2정거장 이동 후 픽업 시 공원 정체 100% 회피</small>
+              <strong>📍 잠실역 공영주차장 (${jLot ? '현재 ' + jLot.avail + '대 여유' : '357면'})</strong>
+              <small>8호선·버스 1~2정거장 이동 후 픽업 시 공원 정체 회피</small>
             </div>
             <a href="${naverMapUrl('잠실역 공영주차장')}" target="_blank" rel="noopener noreferrer" class="alt-tag" style="text-decoration:none;">지도 ↗</a>
           </div>
@@ -2321,32 +2262,32 @@ function renderReturnView(sc, est, isRain, relMin) {
       </div>
 
       <div class="card">
-        <h2>🚇 지하철 3개역 · 출입문별 심야버스 가중 분산 (공단 FAQ 연동)</h2>
+        <h2>🚇 빠른 귀가 지하철 · 심야버스 안내</h2>
         <div class="alt-list">
           <div class="alt-item">
             <div>
-              <strong>🚇 올림픽공원역 (5·9호선) · 배분 ${wOl}% [동2문]</strong>
-              <small>도보 5~8분(가장 가까우나 개찰구 대기 길어 35% 이하 분산 권장) · 버스 3214·3220·3319·3412·3413·6300·30·30-5</small>
+              <strong>🚇 올림픽공원역 (5·9호선) [동2문]</strong>
+              <small>도보 5~8분으로 가장 가깝지만 공연 직후 개찰구 대기가 매우 깁니다 · 버스 3214·3220·3319·3412·3413·6300·30·30-5</small>
             </div>
-            <span class="alt-tag" style="color:#b91c1c; background:#fef2f2; border-color:#fecaca;">인원 ${wOl}%</span>
+            <span class="alt-tag" style="color:#b91c1c; background:#fef2f2; border-color:#fecaca;">가장 붐빔</span>
           </div>
           <div class="alt-item" style="border-color:#93c5fd; background:#eff6ff;">
             <div>
-              <strong>🚇 한성백제역 (9호선 2번출구) · 배분 ${wHb}% [남4문]</strong>
+              <strong>🚇 한성백제역 (9호선 2번출구) [남4문]</strong>
               <small>도보 약 15분 · 강남·여의도 방면 9호선 쾌적 승차 · 버스 3412·3413·30·30-5·35</small>
             </div>
-            <span class="alt-tag">추천 ${wHb}%</span>
+            <span class="alt-tag">추천 우회</span>
           </div>
           <div class="alt-item" style="border-color:#6ee7b7; background:#ecfdf5;">
             <div>
-              <strong>🚇 몽촌토성역 (8호선 1번출구) · 배분 ${wMc}% [평화의광장]</strong>
-              <small>도보 약 20분 · 잠실·천호·판교 방면 8호선 대기 없음 · 버스 340·3412·3413 + 올림픽회관 심야버스 <strong>N-34</strong> (340·341·351)</small>
+              <strong>🚇 몽촌토성역 (8호선 1번출구) [평화의광장]</strong>
+              <small>도보 약 20분 · 잠실·천호·판교 방면 대기 없음 · 버스 340·3412·3413 + 심야버스 <strong>N-34</strong></small>
             </div>
-            <span class="alt-tag" style="color:#047857; background:#d1fae5; border-color:#6ee7b7;">원활 ${wMc}%</span>
+            <span class="alt-tag" style="color:#047857; background:#d1fae5; border-color:#6ee7b7;">원활</span>
           </div>
         </div>
         <div class="note-box">
-          <strong>⏰ 야간 운영·분실물 안내 (공단 FAQ 49건 반영):</strong> 공원 차량 일반 출입은 <code>06~22시</code>(야간 공연 시 탄력 출차), 평화의광장·만남의광장 도보 출입은 <code>24시</code>까지 가능합니다. 분실물은 <strong>평화의광장 안내센터(02-2180-3564)</strong>에서 접수합니다.
+          <strong>⏰ 야간 이용 · 분실물 문의:</strong> 차량 일반 입차 <code>06~22시</code>(공연 시 탄력 출차), 도보 출입 <code>24시</code>까지. 분실물은 <strong>평화의광장 안내센터(02-2180-3564)</strong>에서 접수합니다.
         </div>
       </div>
     </div>`;
@@ -2454,6 +2395,68 @@ function renderOperator() {
       : `✅ <strong>균형 분산 구간:</strong> 우회율 <strong>${divert}%</strong>에서 P1A(${p1a}%)·P1B(${p1b}%) ≤ P5(${p5}%)로 유지됩니다. 권장 균형 최적점은 <strong>15~20%</strong>입니다.`;
   }
   renderDispatchKit(reg, rain, divert);
+  renderOperatorTelemetry();
+}
+
+function renderOperatorTelemetry() {
+  const el = document.getElementById('opTelemetryBody');
+  if (!el) return;
+  const ctx = LAST_VISITOR_CTX;
+  const obNow = LIVE_BUNDLE?.selfLearning?.overnightBaseline || 0;
+  const rawTxt = LIVE_PARKING_SUM != null ? computeNowParkState(LIVE_PARKING_SUM, obNow) : null;
+  const tr = LIVE_BUNDLE?.trend30m || LIVE_BUNDLE?.trend15m;
+  const crowd = LIVE_BUNDLE?.crowd;
+  const gr = LIVE_BUNDLE?.gateRoads || {};
+  const recInfo = ctx?.recInfo;
+  const est = ctx?.est;
+  const splitTxt = recInfo ? (recInfo.allocations || []).map(a => `${a.zone} ${a.allocShare}%`).join(' · ') : '-';
+  const splitColors = ['#059669', '#0284c7', '#6366f1'];
+  const splitBarHtml = recInfo ? (recInfo.allocations || []).map((a, idx) =>
+    `<div class="split-seg" style="width:${a.allocShare}%; background:${splitColors[idx % splitColors.length]};" title="${a.zone} ${a.allocShare}% 배분"></div>`
+  ).join('') : '';
+  const herdStr = !recInfo ? '-'
+    : recInfo.divertToExternal
+    ? `🚨 서킷브레이커 작동 (+${recInfo.redirectPool}대 유입 가정 시 내부 전체 &lt;15% → 외부 우회)`
+    : recInfo.herdingReversalAvoided
+    ? `⚖️ 쏠림 역전 방지: 100% 집중 시 ${recInfo.primaryZone.zone} ${recInfo.naiveTopPct}%로 역전 → 가중 분산(+${recInfo.redirectPool}대)으로 ${recInfo.primaryZone.postSplitPct}% 유지`
+    : `정상 가중 분산 (서킷브레이커: ${recInfo.circuitBroken ? '⚠️ ' + recInfo.circuitReason : '정상'})`;
+  const spillZones = recInfo ? recInfo.zones.filter(z => z.spillAdded > 0).map(z => `${z.zone}(+${z.spillAdded}대)`).join(', ') : '';
+  const gateChips = [['북2문', gr.north2], ['동2문', gr.east2], ['남2문', gr.south2], ['서·남4문', gr.west]].map(([nm, info]) => {
+    if (!info) return `<span class="badge">${nm} 대기</span>`;
+    const cls = info.idx === '정체' ? 'b-danger' : info.idx === '서행' ? 'b-warn' : 'b-good';
+    return `<span class="badge ${cls}">${nm} ${info.spd}km/h (${info.idx})</span>`;
+  }).join(' ');
+  const activeReports = (LIVE_BUNDLE?.reports || []).slice(-4).map(r => `${r.zone}:${r.status}(${r.kst})`).join(', ') || '없음';
+  el.innerHTML = `
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap:10px; margin-bottom:10px;">
+      <div class="stat-pill">
+        <span>원시 카운터 품질 (API 감사)</span>
+        <strong>${rawTxt ? `원시 ${rawTxt.raw.toLocaleString()} - 기저 ${rawTxt.ob.toLocaleString()} → ${rawTxt.netUsed.toLocaleString()}대` : '조회 중'}</strong>
+        <span style="margin-top:2px;">이상치 필터: ${LIVE_BUNDLE?.outliersFiltered ?? 0}건 · 지연: ${LIVE_BUNDLE?.staleMin ?? 0}분</span>
+      </div>
+      <div class="stat-pill">
+        <span>실시간 유입 추세 · 체류인구</span>
+        <strong>${tr ? `${tr.ratePerHr >= 0 ? '+' : ''}${tr.ratePerHr}대/h (${tr.spanMin}분)` : '표본 누적 중'}</strong>
+        <span style="margin-top:2px;">${crowd ? `${crowd.min.toLocaleString()}~${crowd.max.toLocaleString()}명(${crowd.lvl} · 40~60대 ${crowd.age4060}%)` : '인구 조회 중'}</span>
+      </div>
+      <div class="stat-pill">
+        <span>쏠림 방지 가중 배분 비율</span>
+        <strong>${splitTxt}</strong>
+        <span style="margin-top:2px;">풍선효과 전이: ${spillZones || '없음'}</span>
+      </div>
+      <div class="stat-pill">
+        <span>예측 정밀 보정 · P15 보장여유</span>
+        <strong>${est ? `P15 보장 ${est.consAvail.toLocaleString()}대 (${est.low.toLocaleString()}~${est.high.toLocaleString()})` : '-'}</strong>
+        <span style="margin-top:2px;">${est ? `자가학습 ${est.learnedDelta >= 0 ? '+' : ''}${est.learnedDelta}대 · 나우캐스트 ${est.nowcastShift >= 0 ? '+' : ''}${est.nowcastShift}대` : '-'}</span>
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:0;">
+      <div><strong>🎯 쏠림 방지 · 서킷브레이커 진단:</strong> ${herdStr}</div>
+      ${splitBarHtml ? `<div class="split-bar" style="margin:6px 0;">${splitBarHtml}</div>` : ''}
+      <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <strong>🚦 정밀 게이트 도로(CITYDATA):</strong> ${gateChips} · <span style="color:var(--muted);">현장제보(45분): ${activeReports}</span>
+      </div>
+    </div>`;
 }
 
 function renderDispatchKit(reg, rain, divert) {
