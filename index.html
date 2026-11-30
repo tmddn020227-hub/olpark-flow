@@ -1149,7 +1149,7 @@ function refreshPresetOptions(userDate, keepIfValid = true, keepPicnic = false) 
   }
 }
 
-const initDate = BUNDLE.upcomingEvents.length > 0 ? BUNDLE.upcomingEvents[0].beginDt : todayKstStr();
+const initDate = todayKstStr();
 vDateInput.value = initDate;
 refreshPresetOptions(initDate, false);
 renderDateChips(initDate);
@@ -1425,7 +1425,7 @@ function getVenueWeight(plc) {
 function getSelectedScenario() {
   const val = presetSelect.value;
   const userDate = document.getElementById('vDate').value || todayKstStr();
-  const dow = new Date(userDate + 'T00:00:00+09:00').getDay();
+  const dow = new Date(userDate + 'T12:00:00+09:00').getUTCDay();
   const isWeekend = (dow === 0 || dow === 6) ? 1 : 0;
   const tierRank = { none: 0, midsmall: 1, idolMega: 2, broadMega: 3 };
   const sameDayEvents = (BUNDLE.upcomingEvents || [])

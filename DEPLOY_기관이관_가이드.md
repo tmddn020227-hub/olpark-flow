@@ -21,7 +21,7 @@ npm start
 ## 2. 서버 내부 무중단 자동화 루프 (`scripts/serve.js`)
 | 주기 | 자동 수행 작업 | 저장 위치 |
 |---|---|---|
-| **1분마다** | 공단 실시간 주차대수 수집 + 센서 이상치(`&lt;0`, `&gt;2500`, 3분 내 `±180대` 급변) 자동 필터링 | `data/raw/live_parking_log.jsonl` |
+| **1분마다** | 공단 실시간 주차대수 수집 + 센서 이상치(`&lt;0`, `&gt;4000`, 3분 내 `±200대` 급변) 자동 필터링 | `data/raw/live_parking_log.jsonl` |
 | **3분마다** | 서울시 `CITYDATA` 진입도로 시속·체류인구·잠실공영 빈자리 수집 | `data/raw/live_citydata_log.jsonl` |
 | **10분마다** | **자가학습(Self-Calibration) 엔진 실행**: `(공연등급 × 평일/주말 × 15분 시간대)`별 실측-예측 잔차에 **경험적 베이즈 수축($w = \frac{n}{n+6}$)** 을 적용해 예측 곡선 자동 보정 + `Walk-Forward` 정밀도 계산 | `data/processed/adaptive_model.json` |
 | **6시간마다** | 공단 공식 공연일정 API(`eventInfoListAjax.es`) 자동 크롤링으로 향후 3개월 신규 공연 자동 반영 | `data/processed/live_events.json` |

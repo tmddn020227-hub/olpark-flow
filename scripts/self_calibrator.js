@@ -261,7 +261,7 @@ function runSelfCalibration(shrinkK = 6) {
     const totalMin = hh * 60 + mm;
     if (totalMin < 473 || totalMin > 1357) continue; // Outside 08:00..22:30 profile range
     const slot15 = Math.min(1350, Math.max(480, Math.round(totalMin / 15) * 15));
-    const dow = new Date(dateStr + 'T00:00:00+09:00').getDay();
+    const dow = new Date(dateStr + 'T12:00:00+09:00').getUTCDay();
     const isWeekend = (dow === 0 || dow === 6) ? 1 : 0;
     const monthNum = Number(dateStr.slice(5, 7));
     const { regime, showHour, extraOverlap } = getDateRegime(dateStr, dow, events);
